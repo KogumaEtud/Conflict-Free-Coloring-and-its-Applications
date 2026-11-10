@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conflict-Free Colorings — Project v2</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <p class="subtitle">INFO-F420 · Computational Geometry · Tayllamin Thomas · v2 (built on the survey, arXiv:1005.3616)</p>
+  <nav class="mainnav">
+    <a class="active" href="index.html">The problem</a>
+    <a href="intervals.html">Lower bound</a>
+    <a href="hypergraph.html">Hypergraph editor</a>
+    <a href="algorithm1.html">Algorithm 1</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  This site follows <b>one paper</b>: S. Smorodinsky, <em>Conflict-Free Coloring and its
+  Applications</em> (survey, arXiv:1005.3616). Each page pairs <b>one important result</b> of the
+  paper with a <b>live element</b> that displays it dynamically. Nothing here is a finished
+  product — it is a proof of concept that grows page by page.
+</p>
+
+<!-- 1 · the problem -->
+<section class="th-sec" id="problem">
+  <h2>The problem, in one paragraph</h2>
+  <div class="proved">
+    <h3>The antenna story (survey §1.2.1)</h3>
+    <p>Base stations (points in the plane) must broadcast on <b>frequencies</b> (= colors).
+    A client located inside several reception zones hears a signal correctly only if at least
+    one of the zones it occupies is broadcast by a station whose frequency is <em>unique</em>
+    there — the other signals interfere with each other. The classical graph-coloring model
+    would force <em>every pair</em> of co-visible stations onto different frequencies; the
+    conflict-free model needs far fewer.</p>
+  </div>
+  <div class="proved">
+    <h3>Definition 1.1 — conflict-free coloring (survey §1.1)</h3>
+    <p>Let <span class="math">H = (V, E)</span> be a <b>hypergraph</b>: a set of vertices
+    <span class="math">V</span> and a family of hyperedges
+    <span class="math">E ⊆ 2^V</span> — each hyperedge is simply <em>a set of vertices</em>,
+    of any size. A coloring <span class="math">χ : V → {1, …, k}</span> is
+    <b>conflict-free</b> if every hyperedge
+    <span class="math">e ∈ E</span> contains a vertex whose color appears <b>exactly once</b> inside
+    <span class="math">e</span>:</p>
+    <p><span class="math">∀ e ∈ E, ∃ x ∈ e : ∀ y ∈ e, y ≠ x ⇒ χ(y) ≠ χ(x)</span></p>
+    <p>The smallest such <span class="math">k</span> is
+    <span class="math">χ<sub>cf</sub>(H)</span>. The survey also studies the stronger
+    <b>unique-maximum</b> (UM) colorings, where the <em>maximum</em> color of each hyperedge is
+    unique, and the chain of inequalities
+    <span class="math">χ(H) ≤ χ<sub>cf</sub>(H) ≤ χ<sub>um</sub>(H)</span>.</p>
+  </div>
+  <div class="proved">
+    <h3>Where geometry enters</h3>
+    <p>The survey's central objects are hypergraphs <em>induced by geometry</em>: the vertices
+    are <span class="math">n</span> points <span class="math">P ⊂ ℝ²</span>, and the hyperedges
+    are the intersections <span class="math">P ∩ r</span> for ranges <span class="math">r</span>
+    from a family ℱ (disks, axis-parallel rectangles…). The headline result the project builds
+    towards: for disks, <span class="math">χ<sub>cf</sub> = O(log n)</span> — and this is tight
+    (a matching <span class="math">Ω(log n)</span> lower bound). The <em>shape</em> of the ranges
+    is what controls the number of colors.</p>
+  </div>
+</section>
+
+<!-- 2 · the map of the site -->
+<section class="th-sec" id="map">
+  <h2>The site, page by page</h2>
+  <div class="proved">
+    <h3>One page = one result of the paper</h3>
+    <table style="width:100%; font-size:.9rem; border-collapse:collapse;">
+      <tr style="color:var(--dim); text-align:left;">
+        <th style="padding:4px 8px 4px 0;">Page</th><th style="padding:4px 8px 4px 0;">Result of the paper</th><th style="padding:4px 8px 4px 0;">Live element</th><th>Status</th></tr>
+      <tr>
+        <td style="padding:6px 8px 6px 0;"><a href="intervals.html">Lower bound</a></td>
+        <td style="padding:6px 8px 6px 0;">Prop. 1.2 — discrete intervals need <span class="math">⌊log₂ n⌋+1</span> colors</td>
+        <td style="padding:6px 8px 6px 0;">animated median-split coloring</td>
+        <td style="padding:6px 8px 6px 0; color:var(--warn);">demo: Phase 2</td></tr>
+      <tr>
+        <td style="padding:6px 8px 6px 0;"><a href="hypergraph.html">Hypergraph editor</a></td>
+        <td style="padding:6px 8px 6px 0;">Def. 1.1 — hypergraphs as the raw substrate</td>
+        <td style="padding:6px 8px 6px 0;">interactive editor + Algorithm 1 runner + disc-case simulator (H → χ(H))</td>
+        <td style="padding:6px 8px 6px 0; color:var(--ok);">live now</td></tr>
+      <tr>
+        <td style="padding:6px 8px 6px 0;"><a href="algorithm1.html">Algorithm 1</a></td>
+        <td style="padding:6px 8px 6px 0;">Algorithm 1 + Theorem 1.4 — the UM-coloring framework</td>
+        <td style="padding:6px 8px 6px 0;">statement + worked example (runner lives in the editor)</td>
+        <td style="padding:6px 8px 6px 0; color:var(--ok);">live now</td></tr>
+    </table>
+    <p style="font-size:.85rem; color:var(--dim); margin-top:8px;">
+      Deliberately out of scope for this POC (the survey covers much more): k-CF and strong-CF
+      colorings (§3), online coloring (§5.2), shallow regions, VC-dimension. Static 2D point
+      sets, disk and rectangle ranges only.</p>
+  </div>
+</section>
+
+<!-- 3 · references -->
+<section class="th-sec refs" id="refs">
+  <h2 style="color:var(--accent);">Reference</h2>
+  <ol>
+    <li>S. Smorodinsky, <em>Conflict-Free Coloring and its Applications</em>, survey,
+      arXiv:1005.3616v3 — the primary source; every page of this site cites its sections.</li>
+    <li>S. Har-Peled, S. Smorodinsky, <em>Conflict-Free Coloring of Points and Simple Regions in
+      the Plane</em>, Discrete &amp; Computational Geometry 34(1):47–70, 2005.</li>
+  </ol>
+</section>
+
+</main>
+<footer>POC — Phase 1 (Theoretical Analysis &amp; Paper Review) · no dependencies, no build step</footer>
+</body>
+</html>
