@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 · Theory : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p1t">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink active" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a class="active" href="part1-theory.html">Theory</a>
+        <a href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a href="part2-theory.html">Theory</a>
+        <a href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a href="part3-theory.html">Theory</a>
+        <a href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  In this first part, we go through a bunch of <b>definitions</b> needed to understand
+  the <b>algorithm</b> that follows. We will color a <em>free</em> hypergraph (no
+  geometric constraint yet), and this coloring will find the <b>unique maximum color</b>
+  in each hyperedge, following a given algorithm. Now that our goal is clear, let's start
+  with those definitions.
+</p>
+
+<section class="th-sec" id="defs">
+  <h2>The definitions</h2>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">Hypergraph</span>
+    <p>A <b>hypergraph</b> is a pair <span class="math">H = (V, E)</span> where
+    <span class="math">V</span> is a set and <span class="math">E</span> is a collection
+    of subsets of <span class="math">V</span>. The elements of <span class="math">V</span>
+    are called <b>vertices</b> and the elements of <span class="math">E</span> are called
+    <b>hyperedges</b>.</p>
+    <p>When all hyperedges in <span class="math">E</span> contain exactly two elements of
+    <span class="math">V</span>, the pair <span class="math">(V, E)</span> is a simple
+    graph. For a subset <span class="math">V′ ⊂ V</span>, the hypergraph
+    <span class="math">H(V′) = (V′, {S ∩ V′ | S ∈ E})</span> is the
+    <b>sub-hypergraph induced by V′</b>.</p>
+    <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:8px;">
+      <svg viewBox="0 0 310 190" style="width:310px; flex-shrink:0;" aria-label="a hypergraph with a hull hyperedge, a pair hyperedge, another hull sharing vertices, and a singleton">
+        <polygon points="30,110 85,40 150,80" fill="rgba(59,110,165,.07)" stroke="#3b6ea5" stroke-width="1.3"/>
+        <line x1="150" y1="80" x2="215" y2="45" stroke="#6b6b66" stroke-width="1.3"/>
+        <polygon points="215,45 275,105 225,155" fill="rgba(183,121,31,.07)" stroke="#b7791f" stroke-width="1.3"/>
+        <circle cx="85" cy="40" r="12" fill="none" stroke="#a54a4a" stroke-width="1.3"/>
+        <circle cx="30" cy="110" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="85" cy="40" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="150" cy="80" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="215" cy="45" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="275" cy="105" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="225" cy="155" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <text x="52" y="112" font-family="Georgia, serif" font-size="11" fill="#3b6ea5" font-style="italic">e1</text>
+        <text x="150" y="60" font-family="Georgia, serif" font-size="11" fill="#6b6b66" font-style="italic">e2</text>
+        <text x="222" y="105" font-family="Georgia, serif" font-size="11" fill="#b7791f" font-style="italic">e3</text>
+        <text x="100" y="26" font-family="Georgia, serif" font-size="11" fill="#a54a4a" font-style="italic">e4</text>
+      </svg>
+      <pre style="margin:0; font-family:'SFMono-Regular', Consolas, monospace; font-size:.85rem;">V = {v0, v1, v2, v3, v4, v5}
+E = { {v0, v1, v2}, {v2, v3},
+      {v3, v4, v5}, {v1} }</pre>
+    </div>
+    <p class="src">§1.1</p>
+  </div>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">k-coloring, proper coloring, χ(H)</span>
+    <p>A <b>k-coloring</b>, for some <span class="math">k ∈ ℕ</span>, of the vertices of H
+    is a function <span class="math">ϕ : V → {1, …, k}</span>. A hyperedge is
+    <b>monochromatic</b> when all its vertices share one color.</p>
+    <p>The k-coloring ϕ is called <b>proper</b> (or non-monochromatic) if every hyperedge
+    <span class="math">e ∈ E</span> with <span class="math">|e| ≥ 2</span> is
+    non-monochromatic: there exist at least two vertices
+    <span class="math">x, y ∈ e</span> such that
+    <span class="math">ϕ(x) ≠ ϕ(y)</span>.</p>
+    <p>Let <span class="math">χ(H)</span> denote the least integer
+    <span class="math">k</span> for which H admits a proper coloring with
+    <span class="math">k</span> colors.</p>
+    <p class="src">§1.1</p>
+  </div>
+
+  <div class="defbox">
+    <span class="badge">Definition 1.1</span> · <span class="crumb" style="display:inline;">Conflict-free and unique-maximum colorings</span>
+    <p>Let <span class="math">H = (V, E)</span> be a hypergraph and let
+    <span class="math">C : V → {1, …, k}</span> be some coloring of H.</p>
+    <p>C is a <b>conflict-free coloring</b> (CF-coloring for short) if every hyperedge
+    <span class="math">e ∈ E</span> contains at least one uniquely colored vertex: for
+    every hyperedge <span class="math">e ∈ E</span> there is a vertex
+    <span class="math">x ∈ e</span> such that
+    <span class="math">∀y ∈ e, y ≠ x ⇒ C(y) ≠ C(x)</span>.</p>
+    <p>C is a <b>unique-maximum coloring</b> (UM-coloring for short) if the maximum color
+    in every hyperedge is unique.</p>
+    <p>Let <span class="math">χ<sub>cf</sub>(H)</span> (respectively
+    <span class="math">χ<sub>um</sub>(H)</span>) denote the least integer k for which H
+    admits a CF-coloring (respectively, a UM-coloring) with k colors. Every UM-coloring is
+    also a CF-coloring, and every CF-coloring is proper: hence
+    <span class="math">χ(H) ≤ χ<sub>cf</sub>(H) ≤ χ<sub>um</sub>(H)</span>.</p>
+    <p class="src">§1.1, Def 1.1</p>
+  </div>
+</section>
+
+<section class="th-sec" id="algo">
+  <h2>The algorithm</h2>
+
+  <p class="th-intro" style="margin-top:0;">
+    I bet you already know that much. But these are basic elements you need in order to
+    better understand the problem here. Indeed, we will do a <b>UM-coloring</b> of
+    <em>any</em> hypergraph&hellip; in <b><span class="math">⌊log₂ n⌋ + 1</span></b> steps!!
+    Well, there are some roundabouts on that number: it is an <b>upper bound</b>, and it
+    needs the <b>black box</b> below to use few colors. But this is the first algorithm
+    introduced in the survey ([47, §1.3]):
+  </p>
+
+  <div class="algobox">
+    <span class="badge">Algorithm 1</span> · <span class="crumb" style="display:inline;">UM-coloring of a hypergraph H</span>
+<pre class="pseudocode"><span class="kw">Algorithm 1</span> <span class="fn">UMcolor(H)</span>: UM-coloring of a hypergraph H = (V, E)
+1:  i ← 0                         <span class="cm">// i denotes an unused color</span>
+2:  <span class="kw">while</span> V ≠ ∅ <span class="kw">do</span>
+3:    i ← i + 1                   <span class="cm">// open round i; i will be its final color</span>
+4:    find a <b>proper</b> coloring χ of H(V) with "few" colors   <span class="cm">// the black box</span>
+5:    V′ ← largest color class of χ                        <span class="cm">// V′ = set of vertices</span>
+6:    f(x) ← i  ∀ x ∈ V′          <span class="cm">// final color: every x in V′ gets color i, then leaves</span>
+7:    V ← V \ V′                  <span class="cm">// prune: those vertices are done</span>
+8:  <span class="kw">end while</span>
+9:  <span class="kw">return</span> f                      <span class="cm">// the output: the final coloring</span></pre>
+    <p class="src">§1.3, Algo 1 ([47])</p>
+  </div>
+
+  <p class="th-intro" style="margin-top:0;">
+    Cool, isn't it? I first found it pretty simple, until I understood that everything
+    depends on the <b>black box</b>, the coloring <span class="math">χ</span> of <span class="math">H(V)</span>&hellip; and it is not explained in the
+    paper either. So here is what I did:
+  </p>
+
+  <div class="algobox">
+    <span class="badge">Sub-Algo 1</span> · <span class="crumb" style="display:inline;">Black box</span>
+<pre class="pseudocode"><span class="kw">BlackBox</span>(H(V)): proper coloring χ of the current hypergraph
+1:  G ← 2-section graph of H(V)     <span class="cm">// connect two vertices when a hyperedge contains both</span>
+2:  order ← degeneracy order of G   <span class="cm">// repeatedly remove the vertex with fewest neighbors (ties: smallest id)</span>
+3:  <span class="kw">for</span> each vertex x in reverse(order):
+4:    forbidden ← { c : a hyperedge e ∋ x has all its other vertices colored c }
+5:    χ(x) ← smallest color not in forbidden
+6:  <span class="kw">return</span> χ</pre>
+  </div>
+
+  <p class="th-intro" style="margin-top:0;">
+    There goes the black box (gently given by my AI)! It gives a proper coloring of a
+    given hypergraph H.
+  </p>
+
+    <p>
+    First it computes the 2-section graph of H, then removes the vertices with the
+    fewest neighbors to get an order, and colors in the reverse order. Why does it
+    work? Every hyperedge stays proper at each step, so the whole coloring is proper.
+  </p>
+
+  <p>
+    As you may have guessed, we can't reason on Algorithm 1's complexity without the
+    black box's one: in terms of n (the vertices) and m (the hyperedges), everything
+    stays polynomial (the precise count is in the proof section below). And since the
+    rounds ride on the black box's number of colors (Theorem 1.5), the fewer auxiliary
+    colors, the fewer rounds. Maybe you'll think of a better way to get a proper
+    coloring.
+  </p>
+</section>
+
+<section class="th-sec" id="example">
+  <h2>In practice</h2>
+  <div class="exbox">
+    <span class="badge">Example</span>
+    <p>Take <span class="math">V = {a, b, …, j}</span> (ten clients) with fourteen
+    hyperedges: twelve pairs drawn as connections (two 5-cycles plus two bridges
+    <span class="math">{e,f}</span> and <span class="math">{c,h}</span>), and two
+    3-vertex hyperedges <span class="math">{a,c,e}</span> and <span class="math">{f,h,j}</span>,
+    drawn as shaded hulls, exactly like the practice pages draw them.</p>
+    <svg viewBox="0 0 930 225" style="max-width:100%; display:block; margin:10px auto;" aria-label="the three rounds: a, c, f, i get frequency 1, then b, e, g, j frequency 2, then d and h frequency 3; gone clients fade away">
+      <text x="20" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 1</text>
+      <polygon points="23,78 127,78 43,140" fill="rgba(183,121,31,0.070)" stroke="rgba(183,121,31,0.45)" stroke-width="1.2"/>
+      <polygon points="173,98 277,98 193,160" fill="rgba(183,121,31,0.070)" stroke="rgba(183,121,31,0.45)" stroke-width="1.2"/>
+      <g stroke="rgba(26,26,26,.3)" stroke-width="1">
+        <line x1="23" y1="78" x2="75" y2="40"/>
+        <line x1="75" y1="40" x2="127" y2="78"/>
+        <line x1="127" y1="78" x2="107" y2="140"/>
+        <line x1="107" y1="140" x2="43" y2="140"/>
+        <line x1="23" y1="78" x2="43" y2="140"/>
+        <line x1="173" y1="98" x2="225" y2="60"/>
+        <line x1="225" y1="60" x2="277" y2="98"/>
+        <line x1="277" y1="98" x2="257" y2="160"/>
+        <line x1="257" y1="160" x2="193" y2="160"/>
+        <line x1="173" y1="98" x2="193" y2="160"/>
+        <line x1="43" y1="140" x2="173" y2="98"/>
+        <line x1="127" y1="78" x2="277" y2="98"/>
+      </g>
+      <circle cx="23" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="32" y="70" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">a(1)</text>
+      <circle cx="75" cy="40" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="84" y="32" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">b</text>
+      <circle cx="127" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="136" y="70" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">c(1)</text>
+      <circle cx="107" cy="140" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="116" y="132" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">d</text>
+      <circle cx="43" cy="140" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="52" y="132" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">e</text>
+      <circle cx="173" cy="98" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="182" y="90" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">f(1)</text>
+      <circle cx="225" cy="60" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="234" y="52" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">g</text>
+      <circle cx="277" cy="98" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="286" y="90" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">h</text>
+      <circle cx="257" cy="160" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="266" y="152" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">i(1)</text>
+      <circle cx="193" cy="160" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="202" y="152" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">j</text>
+      <text x="330" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 2</text>
+      <polygon points="333,78 437,78 353,140" fill="rgba(183,121,31,0.070)" stroke="rgba(183,121,31,0.45)" stroke-width="1.2"/>
+      <polygon points="483,98 587,98 503,160" fill="rgba(183,121,31,0.070)" stroke="rgba(183,121,31,0.45)" stroke-width="1.2"/>
+      <g stroke="rgba(26,26,26,.12)" stroke-width="1">
+        <line x1="333" y1="78" x2="385" y2="40"/>
+        <line x1="385" y1="40" x2="437" y2="78"/>
+        <line x1="437" y1="78" x2="417" y2="140"/>
+        <line x1="333" y1="78" x2="353" y2="140"/>
+        <line x1="483" y1="98" x2="535" y2="60"/>
+        <line x1="587" y1="98" x2="567" y2="160"/>
+        <line x1="567" y1="160" x2="503" y2="160"/>
+        <line x1="483" y1="98" x2="503" y2="160"/>
+        <line x1="353" y1="140" x2="483" y2="98"/>
+        <line x1="437" y1="78" x2="587" y2="98"/>
+      </g>
+      <g stroke="rgba(26,26,26,.3)" stroke-width="1">
+        <line x1="417" y1="140" x2="353" y2="140"/>
+        <line x1="535" y1="60" x2="587" y2="98"/>
+      </g>
+      <circle cx="333" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="342" y="70" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">a(1)</text>
+      <circle cx="385" cy="40" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="394" y="32" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">b(2)</text>
+      <circle cx="437" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="446" y="70" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">c(1)</text>
+      <circle cx="417" cy="140" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="426" y="132" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">d</text>
+      <circle cx="353" cy="140" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="362" y="132" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">e(2)</text>
+      <circle cx="483" cy="98" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="492" y="90" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">f(1)</text>
+      <circle cx="535" cy="60" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="544" y="52" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">g(2)</text>
+      <circle cx="587" cy="98" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="596" y="90" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="1">h</text>
+      <circle cx="567" cy="160" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="576" y="152" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">i(1)</text>
+      <circle cx="503" cy="160" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="512" y="152" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">j(2)</text>
+      <text x="640" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 3</text>
+      <polygon points="643,78 747,78 663,140" fill="rgba(183,121,31,0.018)" stroke="rgba(183,121,31,0.11)" stroke-width="1.2"/>
+      <polygon points="793,98 897,98 813,160" fill="rgba(183,121,31,0.070)" stroke="rgba(183,121,31,0.45)" stroke-width="1.2"/>
+      <g stroke="rgba(26,26,26,.12)" stroke-width="1">
+        <line x1="643" y1="78" x2="695" y2="40"/>
+        <line x1="695" y1="40" x2="747" y2="78"/>
+        <line x1="747" y1="78" x2="727" y2="140"/>
+        <line x1="727" y1="140" x2="663" y2="140"/>
+        <line x1="643" y1="78" x2="663" y2="140"/>
+        <line x1="793" y1="98" x2="845" y2="60"/>
+        <line x1="845" y1="60" x2="897" y2="98"/>
+        <line x1="897" y1="98" x2="877" y2="160"/>
+        <line x1="877" y1="160" x2="813" y2="160"/>
+        <line x1="793" y1="98" x2="813" y2="160"/>
+        <line x1="663" y1="140" x2="793" y2="98"/>
+        <line x1="747" y1="78" x2="897" y2="98"/>
+      </g>
+      <g stroke="rgba(26,26,26,.3)" stroke-width="1">
+      </g>
+      <circle cx="643" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="652" y="70" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">a(1)</text>
+      <circle cx="695" cy="40" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="704" y="32" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">b(2)</text>
+      <circle cx="747" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="756" y="70" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">c(1)</text>
+      <circle cx="727" cy="140" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="736" y="132" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">d(3)</text>
+      <circle cx="663" cy="140" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="672" y="132" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">e(2)</text>
+      <circle cx="793" cy="98" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="802" y="90" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">f(1)</text>
+      <circle cx="845" cy="60" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="854" y="52" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">g(2)</text>
+      <circle cx="897" cy="98" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5" opacity="1"/>
+      <text x="906" y="90" font-family="Georgia, serif" font-size="11" fill="#1a1a1a" opacity="1">h(3)</text>
+      <circle cx="877" cy="160" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="886" y="152" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">i(1)</text>
+      <circle cx="813" cy="160" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5" opacity="0.25"/>
+      <text x="822" y="152" font-family="Georgia, serif" font-size="11" fill="#6b6b66" opacity="0.3">j(2)</text>
+    </svg>
+    <p>Let's take <span class="math">H = (V, E)</span> with
+    <span class="math">V = {a, b, …, j}</span> the set of vertices and E the set of
+    hyperedges: twelve pairs, two bridges <span class="math">{e,f}</span> and
+    <span class="math">{c,h}</span>, and two triples <span class="math">{a,c,e}</span> and
+    <span class="math">{f,h,j}</span>. Here is how the algorithm finds a UM-coloring
+    of H:</p>
+    <p><b>Round 1.</b> After a proper coloring of H, we have a <b>tie</b> between
+    <span class="math">{b,e,h,j}</span> and <span class="math">{a,c,f,i}</span>. Since
+    <span class="math">a</span> is the <b>smallest index</b>, that class takes
+    <b>frequency 1</b>.</p>
+    <p><b>Round 2.</b> We shrink the graph by removing the previous class. The proper
+    coloring here gives us <span class="math">{b,e,g,j}</span> as the class with the
+    <b>most vertices</b>, so it receives <b>frequency 2</b>.</p>
+    <p><b>Round 3.</b> The remaining vertices receive <b>frequency 3</b>. And we have our
+    <b>coloring</b>!</p>
+    <p>Though I didn't detail the black box algorithm in this example, I hope you get the
+    big idea.</p>
+  </div>
+</section>
+
+<section class="th-sec" id="thm">
+  <h2>Some proofs</h2>
+  <div class="thmbox">
+    <span class="badge">Theorem 1.4</span> · <span class="crumb" style="display:inline;">Algorithm 1 : correctness</span>
+    <p>Algorithm 1 outputs a valid <b>UM-coloring</b> of H: in every hyperedge, the maximum
+    color appears exactly once.</p>
+    <p><b>Proof idea.</b> Look at a hyperedge <span class="math">e</span> and let
+    <span class="math">i</span> be the largest final color in it. Two vertices of
+    <span class="math">e</span> cannot both receive color <span class="math">i</span>: they
+    would have been in the same <em>auxiliary</em> color class at round
+    <span class="math">i</span>, but <span class="math">e ∩ V′</span> was then a
+    non-monochromatic hyperedge of the auxiliary coloring: contradiction. □</p>
+    <p class="src">§1.3, Thm 1.4 ([47])</p>
+  </div>
+  <div class="thmbox">
+    <span class="badge">Theorem 1.5</span> · <span class="crumb" style="display:inline;">Algorithm 1 : the number of rounds</span>
+    <p>If every induced sub-hypergraph of H admits a proper coloring with <span class="math">≤ k</span>
+    colors, then Algorithm 1 uses at most
+    <span class="math">log<sub>k/(k−1)</sub> n</span> rounds: each round prunes at least
+    <span class="math">|V|/k</span> vertices (pigeonhole), so after
+    <span class="math">ℓ</span> rounds fewer than
+    <span class="math">n·(1 − 1/k)^ℓ &lt; 1</span> remain.</p>
+    <p>In the best case (<span class="math">k = 2</span> every round):
+    <span class="math">⌊log₂ n⌋ + 1</span> rounds. The count is an
+    <em>upper bound</em>, not an equality: the real count depends on the instance.</p>
+    <p class="src">§1.3, Thm 1.5 ([47])</p>
+  </div>
+  <div class="thmbox">
+    <span class="badge">Black Box complexity</span>
+    <p>Let n be the number of remaining vertices and m the number of hyperedges (both
+    shrink as the rounds go). Building the conflict graph adds, for every hyperedge e of
+    size s, its s(s−1)/2 pairs, which sums to
+    <span class="math">O(Σ<sub>e</sub> |e|²)</span>. Every |e| is at most n, so every term
+    is at most n², and with m terms the whole sum is bounded by
+    <span class="math">O(m·n²)</span>.</p>
+    <p>The degeneracy peel walks the neighbors of one vertex per removal, so it is linear
+    in the graph's size. The greedy pass scans only the hyperedges containing each vertex
+    (thanks to the per-vertex index), which sums to the same
+    <span class="math">O(Σ<sub>e</sub> |e|²)</span>. So one round costs
+    <span class="math">O(Σ<sub>e</sub> |e|²)</span>, bounded by
+    <span class="math">O(m·n²)</span>, and with at most
+    <span class="math">⌊log₂ n⌋ + 1</span> rounds (Theorem 1.5) the whole run stays
+    polynomial.</p>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<script src="js/fold.js"></script>
+</body>
+</html>

@@ -3,113 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conflict-Free Colorings — Project v2</title>
+<title>Conflict-Free Colorings : Project v2</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
 <header class="site-header">
   <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
-  <p class="subtitle">INFO-F420 · Computational Geometry · Tayllamin Thomas · v2 (built on the survey, arXiv:1005.3616)</p>
   <nav class="mainnav">
-    <a class="active" href="index.html">The problem</a>
-    <a href="intervals.html">Lower bound</a>
-    <a href="hypergraph.html">Hypergraph editor</a>
-    <a href="algorithm1.html">Algorithm 1</a>
+    <a class="active" href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a class="" href="part1-theory.html">Theory</a>
+        <a class="" href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a class="" href="part2-theory.html">Theory</a>
+        <a class="" href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a class="" href="part3-theory.html">Theory</a>
+        <a class="" href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
   </nav>
 </header>
 
 <main>
 
-<p class="th-intro">
-  This site follows <b>one paper</b>: S. Smorodinsky, <em>Conflict-Free Coloring and its
-  Applications</em> (survey, arXiv:1005.3616). Each page pairs <b>one important result</b> of the
-  paper with a <b>live element</b> that displays it dynamically. Nothing here is a finished
-  product — it is a proof of concept that grows page by page.
-</p>
+<div class="walkthrough" id="wt">
 
-<!-- 1 · the problem -->
-<section class="th-sec" id="problem">
-  <h2>The problem, in one paragraph</h2>
-  <div class="proved">
-    <h3>The antenna story (survey §1.2.1)</h3>
-    <p>Base stations (points in the plane) must broadcast on <b>frequencies</b> (= colors).
-    A client located inside several reception zones hears a signal correctly only if at least
-    one of the zones it occupies is broadcast by a station whose frequency is <em>unique</em>
-    there — the other signals interfere with each other. The classical graph-coloring model
-    would force <em>every pair</em> of co-visible stations onto different frequencies; the
-    conflict-free model needs far fewer.</p>
+  <!-- STATE 1 · welcome -->
+  <div class="wt-panel active" data-state="1">
+    <p class="wt-msg">Hi there! Welcome to my page. Here you can find a whole walkthrough
+    about how I learn, from
+    <a href="https://arxiv.org/abs/1005.3616" target="_blank" rel="noopener">the paper</a>
+    (S. Smorodinsky, <em>Conflict-Free Coloring and its Applications</em>, arXiv:1005.3616),
+    how to add antennas and resolve frequency problems.</p>
+    <p class="wt-sub">No prior knowledge is required, but I can't stress you enough: read
+    the first few sections of the document if you have any question.</p>
   </div>
-  <div class="proved">
-    <h3>Definition 1.1 — conflict-free coloring (survey §1.1)</h3>
-    <p>Let <span class="math">H = (V, E)</span> be a <b>hypergraph</b>: a set of vertices
-    <span class="math">V</span> and a family of hyperedges
-    <span class="math">E ⊆ 2^V</span> — each hyperedge is simply <em>a set of vertices</em>,
-    of any size. A coloring <span class="math">χ : V → {1, …, k}</span> is
-    <b>conflict-free</b> if every hyperedge
-    <span class="math">e ∈ E</span> contains a vertex whose color appears <b>exactly once</b> inside
-    <span class="math">e</span>:</p>
-    <p><span class="math">∀ e ∈ E, ∃ x ∈ e : ∀ y ∈ e, y ≠ x ⇒ χ(y) ≠ χ(x)</span></p>
-    <p>The smallest such <span class="math">k</span> is
-    <span class="math">χ<sub>cf</sub>(H)</span>. The survey also studies the stronger
-    <b>unique-maximum</b> (UM) colorings, where the <em>maximum</em> color of each hyperedge is
-    unique, and the chain of inequalities
-    <span class="math">χ(H) ≤ χ<sub>cf</sub>(H) ≤ χ<sub>um</sub>(H)</span>.</p>
-  </div>
-  <div class="proved">
-    <h3>Where geometry enters</h3>
-    <p>The survey's central objects are hypergraphs <em>induced by geometry</em>: the vertices
-    are <span class="math">n</span> points <span class="math">P ⊂ ℝ²</span>, and the hyperedges
-    are the intersections <span class="math">P ∩ r</span> for ranges <span class="math">r</span>
-    from a family ℱ (disks, axis-parallel rectangles…). The headline result the project builds
-    towards: for disks, <span class="math">χ<sub>cf</sub> = O(log n)</span> — and this is tight
-    (a matching <span class="math">Ω(log n)</span> lower bound). The <em>shape</em> of the ranges
-    is what controls the number of colors.</p>
-  </div>
-</section>
 
-<!-- 2 · the map of the site -->
-<section class="th-sec" id="map">
-  <h2>The site, page by page</h2>
-  <div class="proved">
-    <h3>One page = one result of the paper</h3>
-    <table style="width:100%; font-size:.9rem; border-collapse:collapse;">
-      <tr style="color:var(--dim); text-align:left;">
-        <th style="padding:4px 8px 4px 0;">Page</th><th style="padding:4px 8px 4px 0;">Result of the paper</th><th style="padding:4px 8px 4px 0;">Live element</th><th>Status</th></tr>
-      <tr>
-        <td style="padding:6px 8px 6px 0;"><a href="intervals.html">Lower bound</a></td>
-        <td style="padding:6px 8px 6px 0;">Prop. 1.2 — discrete intervals need <span class="math">⌊log₂ n⌋+1</span> colors</td>
-        <td style="padding:6px 8px 6px 0;">animated median-split coloring</td>
-        <td style="padding:6px 8px 6px 0; color:var(--warn);">demo: Phase 2</td></tr>
-      <tr>
-        <td style="padding:6px 8px 6px 0;"><a href="hypergraph.html">Hypergraph editor</a></td>
-        <td style="padding:6px 8px 6px 0;">Def. 1.1 — hypergraphs as the raw substrate</td>
-        <td style="padding:6px 8px 6px 0;">interactive editor + Algorithm 1 runner + disc-case simulator (H → χ(H))</td>
-        <td style="padding:6px 8px 6px 0; color:var(--ok);">live now</td></tr>
-      <tr>
-        <td style="padding:6px 8px 6px 0;"><a href="algorithm1.html">Algorithm 1</a></td>
-        <td style="padding:6px 8px 6px 0;">Algorithm 1 + Theorem 1.4 — the UM-coloring framework</td>
-        <td style="padding:6px 8px 6px 0;">statement + worked example (runner lives in the editor)</td>
-        <td style="padding:6px 8px 6px 0; color:var(--ok);">live now</td></tr>
-    </table>
-    <p style="font-size:.85rem; color:var(--dim); margin-top:8px;">
-      Deliberately out of scope for this POC (the survey covers much more): k-CF and strong-CF
-      colorings (§3), online coloring (§5.2), shallow regions, VC-dimension. Static 2D point
-      sets, disk and rectangle ranges only.</p>
+  <!-- STATE 2 · the problem -->
+  <div class="wt-panel" data-state="2">
+    <p class="wt-msg" style="margin-top:14px;">As you may know, frequencies are limited, and
+    each radio has its own. To avoid any interference, we need to draw coverage zones for
+    each supplier and correctly attribute frequencies.</p>
+    <div class="hero" style="margin:10px 0 0;">
+      <svg viewBox="0 0 960 300" aria-label="the demonstrator: antennas, clients, and a conflict-free frequency plan">
+        <circle cx="280" cy="160" r="118" fill="rgba(59,110,165,.05)" stroke="#3b6ea5" stroke-width="1.4" stroke-dasharray="7 5"/>
+        <circle cx="620" cy="165" r="110" fill="rgba(165,74,74,.05)" stroke="#a54a4a" stroke-width="1.4" stroke-dasharray="7 5"/>
+        <circle cx="470" cy="110" r="72"  fill="rgba(74,122,84,.05)" stroke="#4a7a54" stroke-width="1.4" stroke-dasharray="7 5"/>
+        <text x="196" y="296" font-family="Georgia, serif" font-size="13" fill="#3b6ea5" font-style="italic">antenna 1 · 5 clients</text>
+        <text x="560" y="296" font-family="Georgia, serif" font-size="13" fill="#a54a4a" font-style="italic">antenna 2 · 4 clients</text>
+        <text x="432" y="26"  font-family="Georgia, serif" font-size="13" fill="#4a7a54" font-style="italic">antenna 3 · 2 clients</text>
+        <g stroke="rgba(26,26,26,.14)" stroke-width="1">
+          <line x1="205" y1="112" x2="330" y2="98"/><line x1="330" y1="98" x2="215" y2="205"/>
+          <line x1="215" y1="205" x2="140" y2="222"/><line x1="215" y1="205" x2="330" y2="98"/>
+          <line x1="330" y1="98" x2="425" y2="192"/><line x1="425" y1="192" x2="215" y2="205"/>
+          <line x1="425" y1="192" x2="565" y2="108"/><line x1="565" y1="108" x2="680" y2="215"/>
+          <line x1="680" y1="215" x2="590" y2="256"/><line x1="565" y1="108" x2="425" y2="192"/>
+          <line x1="680" y1="215" x2="775" y2="112"/><line x1="775" y1="112" x2="565" y2="108"/>
+        </g>
+        <circle cx="205" cy="112" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="330" cy="98"  r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="215" cy="205" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="140" cy="222" r="6" fill="#d97e14" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="425" cy="192" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="565" cy="108" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="680" cy="215" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="590" cy="256" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="775" cy="112" r="6" fill="#d97e14" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="330" cy="98"  r="10" fill="none" stroke="#1f5fa8" stroke-width="1.8"/>
+        <circle cx="425" cy="192" r="10" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+        <circle cx="680" cy="215" r="10" fill="none" stroke="#c0392b" stroke-width="1.8"/>
+        <text x="322" y="81"  font-family="Georgia, serif" font-size="11" fill="#1a1a1a">f=1</text>
+        <text x="418" y="210" font-family="Georgia, serif" font-size="11" fill="#1a1a1a">f=1</text>
+        <text x="672" y="236" font-family="Georgia, serif" font-size="11" fill="#1a1a1a">f=1</text>
+        <text x="197" y="131" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=3</text>
+        <text x="207" y="224" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=2</text>
+        <text x="113" y="241" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=4</text>
+        <text x="557" y="127" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=2</text>
+        <text x="582" y="275" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=3</text>
+        <text x="767" y="131" font-family="Georgia, serif" font-size="11" fill="#6b6b66">f=4</text>
+      </svg>
+    </div>
   </div>
-</section>
 
-<!-- 3 · references -->
-<section class="th-sec refs" id="refs">
-  <h2 style="color:var(--accent);">Reference</h2>
-  <ol>
-    <li>S. Smorodinsky, <em>Conflict-Free Coloring and its Applications</em>, survey,
-      arXiv:1005.3616v3 — the primary source; every page of this site cites its sections.</li>
-    <li>S. Har-Peled, S. Smorodinsky, <em>Conflict-Free Coloring of Points and Simple Regions in
-      the Plane</em>, Discrete &amp; Computational Geometry 34(1):47–70, 2005.</li>
-  </ol>
+  <!-- STATE 3 · the three steps -->
+  <div class="wt-panel" data-state="3">
+    <p class="wt-msg" style="margin-top:14px;">This problem will be handled through
+    <b>3 steps</b>:</p>
+    <div class="wt-steps">
+      <a class="partcard wt-s1" href="part1-theory.html">
+        <span class="pnum">Step 1</span>
+        <h3>The unique maximum</h3>
+        <p>What a hypergraph is, what conflict-free and unique-maximum mean, and how
+        Algorithm 1 colors any hypergraph round by round.</p>
+        <span class="chip live">theory + practice</span>
+      </a>
+      <a class="partcard wt-s2" href="part2-theory.html">
+        <span class="pnum">Step 2</span>
+        <h3>Coloring the antennas</h3>
+        <p>The clients and antennas become geometry: H_D(P), the Delaunay graph,
+        shrinkability, and why few frequencies always suffice.</p>
+        <span class="chip live">theory + practice</span>
+      </a>
+      <a class="partcard wt-s3" href="part3-theory.html">
+        <span class="pnum">Step 3</span>
+        <h3>Adding antennas</h3>
+        <p>The network grows over time: the online conflict-free coloring, the UniMax greedy
+        algorithm and its leveled variant.</p>
+        <span class="chip live">theory + practice</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- controls -->
+  <div class="wt-controls">
+    <button class="tool-btn" id="wtBack" style="visibility:hidden;">← Back</button>
+    <div class="wt-dots">
+      <button class="wt-dot active" data-goto="1" aria-label="state 1"></button>
+      <button class="wt-dot" data-goto="2" aria-label="state 2"></button>
+      <button class="wt-dot" data-goto="3" aria-label="state 3"></button>
+    </div>
+    <a class="tool-btn" id="wtNext" href="part1-theory.html" style="display:none;">Start Part 1 →</a>
+    <button class="tool-btn" id="wtNextBtn">Next →</button>
+  </div>
+</div>
+
+
+<section class="th-sec" id="references">
+  <h2>References</h2>
+  <p class="th-intro">The survey this whole walkthrough follows, and the papers it
+  leans on for the parts' results.</p>
+  <p>S. Smorodinsky. <em>Conflict-Free Coloring and its Applications</em>.
+  arXiv:1005.3616.<br>
+  The survey itself: 37 pages, the source of every definition, theorem and proof this
+  walkthrough stages.</p>
+  <p>[47] S. Smorodinsky. On the chromatic number of some geometric hypergraphs.
+  <em>SIAM J. Discrete Mathematics</em>, 21:676–687, 2007.<br>
+  Algorithm 1's framework (our Part 1).</p>
+  <p>K. Chen, A. Fiat, M. Levy, J. Matoušek, E. Mossel, J. Pach, M. Sharir,
+  S. Smorodinsky, U. Wagner, and E. Welzl. Online conflict-free coloring for intervals.
+  <em>SIAM J. Comput.</em>, 36:545–554, 2006.<br>
+  The leveled UniMax greedy (our Part 3), cited as [17] in the survey.</p>
+  <p>G. Even, Z. Lotker, D. Ron, and S. Smorodinsky. Conflict-free colorings of simple
+  geometric regions with applications to frequency assignment in cellular networks.
+  <em>SIAM J. Comput.</em>, 33:94–136, 2003.<br>
+  The frequency planning and the centers reduction (our Part 2), cited as [24] in the
+  survey.</p>
+  <p>S. Smorodinsky. <em>Combinatorial Problems in Computational Geometry</em>. PhD
+  thesis, School of Computer Science, Tel-Aviv University, 2003.<br>
+  One of the two sources of the shrinkability property (our Part 2), cited as [46] in
+  the survey.</p>
 </section>
 
 </main>
-<footer>POC — Phase 1 (Theoretical Analysis &amp; Paper Review) · no dependencies, no build step</footer>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+
+<script src="js/fold.js"></script>
+<script>
+(() => {
+  const panels = [...document.querySelectorAll(".wt-panel")];
+  const dots = [...document.querySelectorAll(".wt-dot")];
+  const nextBtn = document.getElementById("wtNextBtn");
+  const nextLink = document.getElementById("wtNext");
+  const backBtn = document.getElementById("wtBack");
+  let state = 1;
+  function show(s) {
+    state = s;
+    panels.forEach((p) => p.classList.toggle("active", +p.dataset.state === s));
+    dots.forEach((d) => d.classList.toggle("active", +d.dataset.goto === s));
+    backBtn.style.visibility = s === 1 ? "hidden" : "visible";
+    nextBtn.style.display = s === 3 ? "none" : "";
+    nextLink.style.display = s === 3 ? "" : "none";
+  }
+  nextBtn.addEventListener("click", () => show(Math.min(3, state + 1)));
+  backBtn.addEventListener("click", () => show(Math.max(1, state - 1)));
+  dots.forEach((d) => d.addEventListener("click", () => show(+d.dataset.goto)));
+  // clicking a panel advances it (state 3's click goes to the first theory);
+  // links, buttons and the controls keep their own behavior
+  panels.forEach((p) => p.addEventListener("click", (evt) => {
+    if (evt.target.closest("a") || evt.target.closest("button") ||
+        evt.target.closest(".wt-controls")) return;
+    if (state === 3) { location.href = "part1-theory.html"; return; }
+    show(Math.min(3, state + 1));
+  }));
+  show(1);
+})();
+</script>
 </body>
 </html>

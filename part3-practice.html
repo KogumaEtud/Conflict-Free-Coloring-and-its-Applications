@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3 · Practice : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p3p">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a href="part1-theory.html">Theory</a>
+        <a href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a href="part2-theory.html">Theory</a>
+        <a href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink active" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a href="part3-theory.html">Theory</a>
+        <a class="active" href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  Welcome to this <b>final</b> practice page! Here you can choose where to put your
+  <b>antennas</b> on a line, and the coloring is done <b>dynamically</b>: each
+  antenna's <b>frequency doesn't change over time</b>. This is the only page where you
+  can construct something in <b>real time</b>, so have fun!
+</p>
+
+<details class="exbox rules-fold">
+  <summary><span class="badge">Rules</span> · <span class="crumb" style="display:inline;">How the game goes</span></summary>
+  <div>
+    <p style="margin:2px 0;"><b>Clients</b> appear where you click (their order = their
+    position on the line). The 20 grey marks are the possible abscissas: hover one and
+    it darkens. A plain click places an antenna on the nearest mark (an antenna cannot
+    stack on another: an occupied abscissa stays taken).</p>
+    <p style="margin:2px 0;"><b>Frequencies</b> are assigned on arrival and can never
+    change: this is the online constraint.</p>
+    <p style="margin:2px 0;"><b>UniMax greedy</b>: the newcomer takes the smallest
+    frequency it does not "see" (it sees a client when every client between them has a
+    smaller frequency).</p>
+    <p style="margin:2px 0;"><b>Leveled UniMax</b>: each client also takes a level (its
+    altitude row): the smallest level with no visible point of that level on at least
+    one side.</p>
+    <p style="margin:2px 0;"><b>Select an interval</b>: press on a mark and drag to
+    another one: the antennas inside the span are the interval, and its unique maximum
+    color is ringed and named.</p>
+  </div>
+</details>
+
+<section class="th-sec" id="game">
+  <div class="editor-wrap">
+    <div class="canvas-panel">
+      <canvas id="onlineBoard"></canvas>
+    </div>
+    <aside class="side-panel">
+      <div class="stat-card">
+        <div class="algo-title" id="onlineTitle">UniMax greedy</div>
+        <div class="toolbar centered" style="margin: 6px 0 8px;">
+          <button class="tool-btn active" data-mode="unimax" id="btnModeUni" title="the UniMax greedy algorithm (survey §5.2.1)">UniMax</button>
+          <button class="tool-btn" data-mode="leveled" id="btnModeLev" title="the leveled UniMax greedy: colors as pairs on altitude rows">Leveled</button>          <button class="tool-btn" id="btnOnlineDemo" title="replay the clicks of the survey's illustration (§5.2.1)">✦ Demo</button>
+          <button class="tool-btn" id="btnOnlineReset" title="empty the line">↺ Reset</button>
+        </div>
+      </div>
+      <div class="stat-card">
+        <h4>The antennas</h4>
+        <div class="vertex-grid" id="antennaList"></div>
+      </div>
+      <div class="stat-card">
+        <h4>The frequencies</h4>
+        <div class="vertex-grid" id="freqList"></div>
+      </div>
+      </aside>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<div class="tip" id="tip" hidden></div>
+<script src="js/online.js"></script>
+</body>
+</html>

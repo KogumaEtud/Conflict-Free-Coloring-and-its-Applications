@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3 · Theory : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p3t">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a class="" href="part1-theory.html">Theory</a>
+        <a class="" href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a class="" href="part2-theory.html">Theory</a>
+        <a class="" href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink active" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a class="active" href="part3-theory.html">Theory</a>
+        <a class="" href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+
+<main>
+<p class="th-intro">
+  This is the last part, and maybe the most complex one: I am not really sure I will be
+  able to convey what I understand. In the last few steps, we had given colors to an
+  <em>existing</em> infrastructure. However, you may know that there is something called
+  <b>time</b> that makes things go forward&hellip;
+</p>
+<p class="th-intro">
+  Indeed, we need to consider <b>adding antennas over time</b>. The survey is pretty
+  clear on this point: this is truly non-trivial. You will understand that even
+  considering a <em>one-dimensional</em> instance of our problem is difficult.
+</p>
+
+<section class="th-sec" id="instance">
+  <h2>1-Dimension Instance</h2>
+
+  <p>
+    Our values here are the same as Part 2's, flattened to one dimension: the antennas
+    are points on a <b>line</b>, the discs become <b>intervals</b> (the hyperedges are
+    all the non-empty sets of consecutive antennas), and a color is still a frequency.
+  </p>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">The online setting</span>
+    <p>We maintain a finite set of points <span class="math">P</span> on the line.
+    Initially <span class="math">P</span> is empty, and an <b>adversary</b> repeatedly
+    inserts points into <span class="math">P</span>, one point at a time. We denote by
+    <span class="math">P(t)</span> the set P after the t-th point has been inserted.
+    Each time a new point p is inserted, we need to assign a color
+    <span class="math">c(p)</span> to it, a positive integer. Once the color has been
+    assigned to p, it cannot be changed in the future. The coloring should remain a
+    <b>valid CF-coloring at all times</b>: as in the static case, for any interval I
+    that contains points of <span class="math">P(t)</span>, there is a color that
+    appears exactly once in I.</p>
+    <p class="src">§5.2 ([17])</p>
+  </div>
+
+  <p>
+    It is much harder than Part 2. Offline, Algorithm 1 sees everything and colors
+    round by round. Online, no point can ever be recolored: a greedy commitment made
+    early may cost a lot later. Even the <em>simplest</em> geometric case becomes highly
+    non-trivial online, while its offline version is trivial.
+  </p>
+
+  <p>
+    And the static case is already demanding: the survey's Proposition 1.2 proves that
+    even here, <span class="math">⌊log₂ n⌋ + 1</span> colors can be <em>forced</em>.
+  </p>
+</section>
+
+<section class="th-sec" id="unimax">
+  <h2>The UniMax greedy algorithm</h2>
+
+  <p class="th-intro" style="margin-top:0;">
+    As for our first algorithm, the <b>UNIque MAXimum</b> greedy algorithm: for each
+    point p added in time, we check what it <b>sees</b>. A point sees the greatest
+    color on its left and on its right. Our algorithm just takes the smallest color
+    available between this interval! Yeah, that's really the idea, and here is the
+    pseudocode of it:
+  </p>
+
+  <div class="algobox">
+    <span class="badge">Algorithm</span> · <span class="crumb" style="display:inline;">UniMax greedy : one insertion</span>
+<pre class="pseudocode"><span class="kw">UniMaxInsert</span>(P, t): the color of the newcomer at the step t
+ 1:  P(t) ← P(t−1) ∪ {p}      <span class="cm">// p = the newcomer: the adversary chose its position on the line</span>
+ 2:  seen ← ∅                                 <span class="cm">// the colors p sees</span>
+ 3:  maxBetween ← 0
+ 4:  <span class="kw">for</span> each point y on p's left, from the nearest to the farthest:
+ 5:      <span class="kw">if</span> c(y) &gt; maxBetween: seen ← seen ∪ {c(y)}   <span class="cm">// a record: p sees y</span>
+ 6:                maxBetween ← c(y)
+ 7:  maxBetween ← 0
+ 8:  <span class="kw">for</span> each point y on p's right, from the nearest: same
+ 9:  c(p) ← 1
+10:  <span class="kw">while</span> c(p) ∈ seen: c(p) ← c(p) + 1   <span class="cm">// the smallest color p does not see</span>
+11:  <span class="kw">return</span> c(p)</pre>
+    <p class="src">§5.2.1 ([17])</p>
+  </div>
+
+  <p>
+    And you get a UM coloring at each step. But as you may have guessed already, this is
+    highly inefficient:
+  </p>
+
+  <div class="thmbox">
+    <span class="badge">Theorem</span>
+    <p>The UniMax greedy algorithm may require <span class="math">Ω(√n)</span> colors in the
+    worst case to color your graph, the price of its greediness. (An open problem asks for
+    its exact maximum.)</p>
+    <p class="src">§5.2.1, Thm 5.5 ([17])</p>
+  </div>
+
+  <p>
+    That's why we may need to <b>level up</b> our algorithm.
+  </p>
+</section>
+
+<section class="th-sec" id="leveled">
+  <h2>The leveled UniMax greedy</h2>
+
+  <p>
+    As for my next trick, I will make my 1-D graph a 2-D one! Hehe, that's the whole
+    point of the leveled UniMax greedy algorithm. Or so I would have liked it to be.
+  </p>
+
+  <p>
+    We indeed work with multiple lines, called <b>levels</b> here. Each point is
+    assigned a level, and we introduce a new color definition:
+    <span class="math">(ℓ(p), c(p))</span>, where ℓ(p) is the level of the point and
+    c(p) is its integration color (its integer color within that level). And at each
+    step t, the newcomer p joins the set: <span class="math">P(t) = P(t−1) ∪ {p}</span>:
+    p carries its position on the line, and its pair (ℓ(p), c(p)).
+  </p>
+
+  <p>
+    We also need to redefine what <b>sees</b> means: in the leveled world, x sees y
+    when every level between them is smaller.
+  </p>
+
+  <p>
+    We now have a way to draw in 2 dimensions. The coloring of such a graph is a bit
+    non-trivial however:
+  </p>
+
+  <div class="algobox">
+    <span class="badge">Algorithm</span> · <span class="crumb" style="display:inline;">Leveled UniMax : one insertion</span>
+<pre class="pseudocode"><span class="kw">LeveledInsert</span>(P, t): the pair (level, color) of the newcomer at the step t
+ 1:  P(t) ← P(t−1) ∪ {p}      <span class="cm">// p = the newcomer: the adversary chose its position on the line</span>
+
+ 2:  <span class="cm">// stage 1: the level (the leveled see: p sees y when every</span>
+ 3:  <span class="cm">//   level between them is smaller than ℓ(y))</span>
+ 4:  leftLevels ← the levels of the points p sees on its left
+ 5:  rightLevels ← the levels of the points p sees on its right
+ 6:  ℓ(p) ← smallest ℓ with ℓ ∉ leftLevels <span class="kw">or</span> ℓ ∉ rightLevels
+
+ 7:  <span class="cm">// stage 2: the classic UniMax rule, within the level ℓ(p)</span>
+ 8:  Pℓ ← the points of level ℓ(p) that p sees on both sides
+ 9:  c(p) ← smallest color not in the color records of Pℓ
+10:  <span class="kw">return</span> the pair (ℓ(p), c(p))</pre>
+    <p class="src">§5.2.1 ([17])</p>
+  </div>
+
+  <div class="thmbox">
+    <span class="badge">Theorem</span>
+    <p>The leveled UniMax greedy algorithm is an efficient <b>online deterministic</b>
+    algorithm for coloring points with respect to intervals: it uses only
+    <span class="math">O(log² n)</span> colors.</p>
+    <p class="src">§5.2.1 ([17])</p>
+  </div>
+
+  <p>
+    Then we have our coloring. I'm sorry, this isn't a real 2-D drawing: we are still
+    stuck with our line. The levels help you build frequencies much more efficiently on
+    bigger architectures, since we get <span class="math">(2 + log n) · log n</span>
+    frequencies, instead of the <span class="math">√n</span> that the classic UniMax
+    greedy algorithm needs.
+  </p>
+
+  <p>
+    The intervals are still the same, and as for the order of frequencies: you take the
+    highest level, with the highest color. But this is as far as I studied this survey.
+    If you want to learn more about it, I can't stress you enough to read the survey
+    from section 5.
+  </p>
+</section>
+
+
+<section class="th-sec" id="practice">
+  <h2>In practice</h2>
+
+  <div class="exbox">
+    <span class="badge">Example</span> · <span class="crumb" style="display:inline;">The UniMax greedy</span>
+    <p>Take the survey's own example: the antennas arrive one after another, and each
+    newcomer checks what it sees.</p>
+    
+<svg viewBox="0 0 960 170" style="max-width:100%; display:block; margin:10px auto;" aria-label="the UniMax greedy, six insertions: each panel is the line after the round, the newcomer ringed">
+<text x="8" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 1</text>
+<line x1="8" y1="78" x2="146" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="14.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="14.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="14.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">1</text>
+<text x="166" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 2</text>
+<line x1="166" y1="78" x2="304" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="172.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="172.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="292.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="292.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="292.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">2</text>
+<text x="324" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 3</text>
+<line x1="324" y1="78" x2="462" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="330.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="330.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="426.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="426.0" cy="78" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="426.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">3</text>
+<circle cx="450.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="450.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+<text x="482" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 4</text>
+<line x1="482" y1="78" x2="620" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="488.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="488.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="512.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="512.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="512.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">2</text>
+<circle cx="584.0" cy="78" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="584.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">3</text>
+<circle cx="608.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="608.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+<text x="640" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 5</text>
+<line x1="640" y1="78" x2="778" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="646.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="646.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="670.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="670.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+<circle cx="694.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="694.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="694.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">1</text>
+<circle cx="742.0" cy="78" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="742.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">3</text>
+<circle cx="766.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="766.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+<text x="798" y="22" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 6</text>
+<line x1="798" y1="78" x2="936" y2="78" stroke="rgba(26,26,26,.5)" stroke-width="1"/>
+<circle cx="804.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="804.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="828.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="828.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+<circle cx="852.0" cy="78" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="852.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">1</text>
+<circle cx="876.0" cy="78" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="876.0" cy="78" r="6" fill="#d97e14" stroke="#fff" stroke-width="1.5"/>
+<text x="876.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#1a1a1a">4</text>
+<circle cx="900.0" cy="78" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="900.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">3</text>
+<circle cx="924.0" cy="78" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="924.0" y="63" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#6b6b66">2</text>
+</svg>
+    <p><b>Round 1.</b> The first antenna sees nothing on either side: it takes frequency
+    1.</p>
+    <p><b>Round 2.</b> The newcomer arrives to its right: it sees 1, and takes 2.</p>
+    <p><b>Round 3.</b> It arrives between them: it sees 1 on the left and 2 on the
+    right, so it takes 3.</p>
+    <p><b>Round 4.</b> It arrives between 1 and 3: it sees 1 and 3 (2 is hidden behind
+    3, a greater color), so it takes 2.</p>
+    <p><b>Round 5.</b> It arrives between that 2 and the 3: it sees 2 and 3, so it takes
+    1.</p>
+    <p><b>Round 6.</b> It arrives between the third 1 and the 3: it sees 1, then 2 on
+    the left, and 3 on the right: the smallest color it does not see is 4.</p>
+    <p class="src">§5.2.1 ([17]), the survey's illustration replayed</p>
+  </div>
+
+  
+</section>
+
+
+
+  <div class="exbox">
+    <span class="badge">Example</span> · <span class="crumb" style="display:inline;">The leveled UniMax</span>
+    <p>The leveled UniMax greedy, in three waves: the level-1 antennas arrive left to
+    right, then the level-2 ones, then the last one. Here, P = {1, 2, 3, 4, 5, 6, 7}
+    (the values on the line).</p>
+    <svg viewBox="0 0 950 240" style="max-width:100%; display:block; margin:10px auto;" aria-label="the leveled UniMax in three waves: the level-1 antennas left to right, then the level-2 ones, then the last one; the altitude is the level">
+<text x="12" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 1</text>
+<line x1="16" y1="200" x2="300.6666666666667" y2="200" stroke="rgba(26,26,26,.55)" stroke-width="1.2" />
+<line x1="16" y1="158" x2="300.6666666666667" y2="158" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="18" y="152" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 1</text>
+<line x1="16" y1="116" x2="300.6666666666667" y2="116" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="18" y="110" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 2</text>
+<line x1="16" y1="74" x2="300.6666666666667" y2="74" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="18" y="68" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 3</text>
+<circle cx="53.3" cy="158" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="53.3" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="53.3" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=1</text>
+<circle cx="120.0" cy="158" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="120.0" cy="158" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="120.0" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=3</text>
+<circle cx="186.7" cy="158" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="186.7" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="186.7" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=5</text>
+<circle cx="253.3" cy="158" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="253.3" cy="158" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="253.3" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=7</text>
+<text x="328.6666666666667" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 2</text>
+<line x1="332.6666666666667" y1="200" x2="617.3333333333334" y2="200" stroke="rgba(26,26,26,.55)" stroke-width="1.2" />
+<line x1="332.6666666666667" y1="158" x2="617.3333333333334" y2="158" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="334.6666666666667" y="152" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 1</text>
+<line x1="332.6666666666667" y1="116" x2="617.3333333333334" y2="116" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="334.6666666666667" y="110" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 2</text>
+<line x1="332.6666666666667" y1="74" x2="617.3333333333334" y2="74" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="334.6666666666667" y="68" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 3</text>
+<circle cx="370.0" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="370.0" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=1</text>
+<circle cx="403.3" cy="116" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="403.3" cy="116" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="403.3" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=2</text>
+<circle cx="436.7" cy="158" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="436.7" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=3</text>
+<circle cx="503.3" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="503.3" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=5</text>
+<circle cx="536.7" cy="116" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="536.7" cy="116" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="536.7" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=6</text>
+<circle cx="570.0" cy="158" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="570.0" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=7</text>
+<text x="645.3333333333334" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">Round 3</text>
+<line x1="649.3333333333334" y1="200" x2="934" y2="200" stroke="rgba(26,26,26,.55)" stroke-width="1.2" />
+<line x1="649.3333333333334" y1="158" x2="934" y2="158" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="651.3333333333334" y="152" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 1</text>
+<line x1="649.3333333333334" y1="116" x2="934" y2="116" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="651.3333333333334" y="110" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 2</text>
+<line x1="649.3333333333334" y1="74" x2="934" y2="74" stroke="rgba(107,107,102,.2)" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="651.3333333333334" y="68" font-family="Georgia, serif" font-size="9.5" fill="rgba(107,107,102,.8)" font-style="italic">level 3</text>
+<circle cx="686.7" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="686.7" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=1</text>
+<circle cx="720.0" cy="116" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="720.0" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=2</text>
+<circle cx="753.3" cy="158" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="753.3" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=3</text>
+<circle cx="786.7" cy="74" r="10" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<circle cx="786.7" cy="74" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="786.7" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#1a1a1a">p=4</text>
+<circle cx="820.0" cy="158" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/>
+<text x="820.0" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=5</text>
+<circle cx="853.3" cy="116" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/>
+<text x="853.3" y="103" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=6</text>
+<circle cx="886.7" cy="158" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/>
+<text x="886.7" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b6b66">p=7</text>
+</svg>
+    <p><b>Round 1.</b> The antennas land at the values p = 1, 3, 5, 7, all on level 1:
+    they build 1, 2, 1, 3 among themselves (the smallest not seen, as ever).</p>
+    <p><b>Round 2.</b> The newcomers land at p = 2 and p = 6: each sees level-1 points
+    on <b>both</b> sides (no level-1-free side!), so the greedy bumps them to level 2.
+    Their colors restart at 1, then 2: a fresh color space for the level.</p>
+    <p><b>Round 3.</b> The last antenna lands at p = 4: it sees levels 1 and 2 on both
+    sides: level 3, color 1.</p>
+    <p>The pairs (ℓ, c), in the order the antennas arrived: (1,1), (1,2), (1,1), (1,3),
+    then (2,1), (2,2), then (3,1): each color is used by at most one level, and the
+    altitude row IS the level: our 2-D drawing.</p>
+    <p class="src">§5.2.1 ([17])</p>
+  </div>
+
+<section class="th-sec" id="proofs">
+  <h2>Some proofs</h2>
+
+  <div class="thmbox">
+    <span class="badge">Theorem</span> · <span class="crumb" style="display:inline;">UniMax greedy : correctness</span>
+    <p>After every insertion, the coloring is a valid CF-coloring: every interval of
+    P(t) keeps a unique maximum color.</p>
+    <p><b>Proof (the survey's induction on the insertion order).</b> First, no color can
+    be seen twice from p. This is obvious for two points that lie both to the left or
+    both to the right of p. If p saw the same color at a point u to its left and at a
+    point v to its right, then the interval [u, v], before p was inserted, did not have
+    a unique maximum color: impossible. Next, if p is assigned color c, any interval
+    that contains p still has a unique maximum color: by induction, this holds when the
+    maximum color is greater than c. If the maximum color is c, it cannot be shared by
+    another point u in the interval, because p would have seen the nearest such point,
+    and would not have been assigned color c. □</p>
+    <p class="src">§5.2.1 ([17])</p>
+  </div>
+
+  <div class="thmbox">
+    <span class="badge">Complexity</span> · <span class="crumb" style="display:inline;">UniMax greedy : complexity</span>
+    <p>Each insertion scans every point on its two sides, at most t of them at time t:
+    <span class="math">O(t)</span> work per insertion, and the n insertions sum to
+    <span class="math">O(n²)</span>: the upper bound of steps.</p>
+    <p>The lower bound of colors comes from Theorem 5.5: some arrival orders force at
+    least <span class="math">√n</span> frequencies, the survey crediting [17] for the
+    construction it does not spell out. As for the colors' upper bound in the worst
+    case, nothing better than linear is known: the survey's Problem 9 asks exactly for
+    that. No further proof has been studied in this project.</p>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<script src="js/fold.js"></script>
+</body>
+</html>

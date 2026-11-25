@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2 · Practice : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p2p">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+    <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a class="" href="part1-theory.html">Theory</a>
+        <a class="" href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink active" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a class="" href="part2-theory.html">Theory</a>
+        <a class="active" href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a class="" href="part3-theory.html">Theory</a>
+        <a class="" href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  Now we're getting <b>serious</b>: this practice section lets you place any number
+  of <b>antennas</b> and make a <b>proper coloring</b> out of your set! You will see
+  the different <b>steps</b> needed to get such a result, and you can better
+  understand the algorithm in the
+  <a href="part2-theory.html">theory part</a>. When the coloring is done, you're free
+  to click anywhere and see how one client would end up reaching 2 different antennas
+  before finding a <b>duplicate frequency</b>.
+</p>
+
+<section class="th-sec" id="discsim">
+    <div class="editor-wrap">
+    <div class="canvas-panel">
+      <canvas id="discBoard"></canvas>
+    </div>
+    <aside class="side-panel">
+      <div class="stat-card">
+        <div class="algo-title" id="discStageTitle">Stage 0 · H = H_D(P)</div>
+        <div class="toolbar centered" style="margin: 6px 0 8px;">
+          <button class="tool-btn" id="btnDiscStep" title="next construction stage">▶ Step</button>
+          <button class="tool-btn" id="btnDiscReset" title="back to the bare points">↺ Reset</button>
+          <button class="tool-btn" id="btnDiscDemo" title="preset point set">✦ Demo</button>
+          <button class="tool-btn danger" id="btnDiscClear" title="remove all points">◌ Clear</button>
+        </div>
+        <div class="disc-stats" id="discStats"></div>
+      </div>
+      <div class="stat-card">
+        <h4>The antennas</h4>
+        <div class="vertex-grid" id="discVertexGrid"></div>
+      </div>
+      <details class="exbox rules-fold">
+        <summary><span class="badge">Rules</span> · <span class="crumb" style="display:inline;">How the game goes</span></summary>
+        <div id="discText" style="font-size: .88rem;"></div>
+      </details>
+    </aside>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<div class="tip" id="tip" hidden></div>
+<script src="js/hypergraph.js"></script>
+<script src="js/discsim.js"></script>
+</body>
+</html>

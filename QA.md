@@ -392,3 +392,401 @@ log₄⁄₃ n), and the same shrinkability makes the all-discs conflict check e
 is conflict-free for ALL discs iff every 2-point disc (Delaunay edge) has a unique maximum —
 O(n) checks, which powers the planned green/red heatmap. Main engineering caveat: Delaunay
 robustness on cocircular/colinear points (deterministic tie-breaking, per PLAN.md).
+
+---
+
+## Q13. Why add range tools at all? What is H = H_D(P) again?
+
+**H_D(P)** is the hypergraph *induced* by the point set P with respect to discs (survey
+Def 1.2): the vertices are the points of P, and the hyperedges are **all** the sets
+P ∩ d obtained by intersecting P with a disc d. Read in the wireless model (§1.2.1): a
+hyperedge = "the group of clients a single antenna (one disc) could cover at the same
+time". A conflict-free coloring = one frequency per point such that in every such group,
+some frequency appears exactly once.
+
+**Why the site needs range tools**: the abstract editor builds *arbitrary* hypergraphs,
+which is perfect for learning the framework but is not the paper's object of study. The
+survey's theorems (Delaunay graph, shrinkability, χ_um ≤ log₄⁄₃ n) are true only for
+*geometric* hypergraphs — specifically for H_D(P). Adding disc tools (place points, draw
+discs; hyperedges maintained automatically as discs and points move) is what turns the
+site's instances into genuine H_D(P) instances, where the bounds we display actually
+apply. Without the geometric promise, arbitrary hypergraphs are NP-hard territory where
+no good black box exists (Q11).
+
+---
+
+## Q14. The Delaunay black box: what is it now, what replaces it, and how does it relate
+## to the disc-case demo?
+
+**Now (abstract runner).** The box at line 4 of Algorithm 1 is the greedy
+*hypergraph-proper* coloring (Q9): vertices ordered by 2-section degeneracy, each taking
+the smallest color that does not complete a monochromatic hyperedge. It works on *any*
+hypergraph; no guarantee on the number of auxiliary colors.
+
+**Replacement (disc mode).** The box becomes: *color the Delaunay graph of the surviving
+points*. The Delaunay graph is planar, so a degeneracy coloring uses ≤ 6 colors (always,
+guaranteed), and by shrinkability this graph coloring is also a proper coloring of the
+*hypergraph* H_D(P′) — which is exactly the contract of line 4.
+
+**Relation to the disc simulator.** The demo is a *preview of that box*: stage 1 builds
+the Delaunay graph G(H) and stage 2 colors it. Wiring the box into the runner means: at
+each Algorithm-1 round on a disc instance, recompute the Delaunay graph of the surviving
+points, color it exactly like stage 2 does, prune the largest class, repeat. One round of
+the runner = one pass of the demo's stages 1–2.
+
+---
+
+## Q15. "I don't understand at all your third point" — the all-discs conflict checker.
+
+**You were right not to understand it: it was half-wrong.** Correction:
+
+- **What shrinkability really gives.** *Non-monochromaticity* survives shrinking: if a
+  disc d is monochromatic, so is any d′ ⊆ d with d′ ∩ P ⊆ d ∩ P. Hence a coloring is
+  non-monochromatic on ALL discs iff it is non-monochromatic on all 2-point discs (= the
+  Delaunay edges). This is a *generation* result: it is why the Delaunay black box is
+  valid (Q14).
+- **What it does NOT give.** *Uniqueness of the maximum* does **not** survive shrinking:
+  a violating disc can shrink to a perfectly fine 2-point disc. Counterexample: points
+  u, v of color 2 with a point x of color 1 between them (on segment uv): the 2-point
+  discs {u,x} and {x,v} are fine, but the disc {u,x,v} has its maximum 2 twice — not
+  conflict-free. So "check only the Delaunay edges" cannot verify conflict-freeness.
+- **The corrected plan.** For disc mode, conflict-freeness for ALL discs is guaranteed
+  **by the theorem** (Algorithm 1 + Delaunay box, Theorem 1.4 + shrinkability): no
+  checker is needed. The green/red heatmap verifies the **drawn** discs directly — a
+  finite family, each check is one pass over its points. `PLAN.md` has been corrected
+  accordingly (the old Q4 line repeated the same mistake).
+
+---
+
+## Q16. For H_D(P): must the hyperedge's points be ON the disc's boundary?
+
+**No.** The hyperedge P ∩ d is the set of points **inside** the disc d — coverage, not
+circumference. The boundary plays no role: a point strictly inside d is exactly as much a
+member as one near the rim; a point on the rim is a member too; a point just outside is
+not. This is now spelled out (with a figure) on the new page `hypergraph-induced.html`,
+together with the point-by-point wireless inventory: vertex = client/tag; disc = one
+antenna (position + radius); hyperedge = that antenna's client group; color = the
+client's frequency; conflict-free = in every antenna's group some frequency appears
+exactly once (one client received alone); the number of colors = the number of
+frequencies, the cost to minimize. A new page was added covering Definition 1.2 and this
+mapping (the author requested it).
+
+## Q17. So the disc demo is already the "black box" of the disc case?
+
+**Yes, for one invocation.** The demo's stages 1–2 (build the Delaunay graph of the
+points, color it properly with ≤ 6 colors) are exactly what line 4 of Algorithm 1
+requires in disc mode. What the demo does not do (by design, per the author: "the main
+simulator should simulate the whole algo but using only the result of the black box at
+each step") is the LOOP: prune the largest class, rebuild the Delaunay graph on the
+survivors, color again, repeat. One runner round = one pass of the demo's stages 1–2;
+the disc simulator confirms the division of labor is already in place.
+
+## Q18. What is the "heatmap" mentioned in the roadmap?
+
+A planned Phase-2 visual check for disc mode: after coloring, each **drawn** disc
+(each antenna) is inspected directly and marked green (its point group has a unique
+maximum color: the antenna serves one client without interference) or red (violation).
+Because the discs a user draws form a finite family, each check is one pass over its
+points — no shrinkability reduction involved (see Q15: the all-discs guarantee comes from
+the theorem, not from a checker).
+
+---
+
+## Q19. "So is the Delaunay graph a subgraph of H with a filter?"
+
+**Yes, exactly — with one vocabulary care.** G(H) keeps the SAME vertex set as H, and its
+edges are precisely the hyperedges that have exactly two vertices: a filtered view of the
+hyperedge list, downgraded from "set" to "pair". It is not a sub-hypergraph (a sub-hypergraph
+would keep hyperedges of all sizes); it is the GRAPH VIEW of H. For H_D(P): the pair {u,v}
+survives the filter iff some disc captures u and v and nothing else (the empty-circle
+condition), which is why G(H_D(P)) is the classical Delaunay graph.
+
+## Q20. How is the convex hull constructed? And the flip: "I don't see the test"?
+
+**The hull** = the rubber band around all the points. The monotone-chain algorithm: sort
+the points by x (then y), walk them left-to-right keeping only clockwise-consistent turns
+(the outermost), then right-to-left for the other side; concatenate. O(n log n), the
+sorting dominates. One sentence added to the disc simulator's stage 1.
+
+**The flip's test is now shown**: each flip takes TWO animation frames: first the failing
+empty-circle test itself (the circumcircle of one triangle drawn, the opposite point
+caught inside it highlighted, the illegal edge in red), then the flip applied (the new
+diagonal). The author could not see the test before because the flip was a single frame
+showing only its result.
+
+---
+
+## Q21. "So hyperedges are discs now?"
+
+**No — the discs GENERATE the hyperedges, they are not them.** In H_D(P) the discs are the
+*ranges* (the zones); each disc d contributes ONE hyperedge, namely the SET of points it
+contains: P ∩ d. On the induced page: the disc you draw is the antenna's coverage; the
+hyperedge is the client group inside it. The coloring never sees the disc — it only sees
+the groups.
+
+## Q22. The rest of the paper: what to adapt, staying close to the antenna problem?
+
+**Recommendation (accepted direction):** keep the antenna storyline as the spine and adapt
+only the parts of the survey that serve it:
+1. **Phase 2 core**: disc mode in the workshop + the Delaunay black box in the runner +
+   the per-antenna green/red check (the heatmap). = the antenna problem, solved live.
+2. **The centers reduction (Thm 5.1(2))**: color the antenna POSITIONS once w.r.t. all
+   discs; every client then inherits a valid frequency at any radius. A natural second
+   live element: draw antennas + clients at any distance, verify each client's inherited
+   frequency per radius slider.
+3. **The lower bound (Pach–Tóth, Ω(log n))**: the intervals page already carries it —
+   reframe its demo as 1D antennas (intervals = discs of infinite radius on a line).
+4. **Benchmarks**: random antenna fields; the frequency count vs the three theoretical
+   curves (⌊log₂ n⌋+1, log₆⁄₅ n, log₄⁄₃ n).
+5. **Perspectives only (text, no live element)**: pseudo-discs (§2.1.2), rectangles
+   (§2.2, optional appendix per the proposal), higher dimensions (§4), dynamic/online
+   variants (§5).
+
+---
+
+## Q24. "The goal would be to add new antennas dynamically through time?" — yes.
+Section 5.2's online setting: antennas/clients appear one by one; each insertion gets its
+frequency immediately; the whole plan stays conflict-free at every moment.
+
+## Q25. "Since the algorithm is in the [24] reference, I can't access it."
+**Nothing we plan to implement requires reading [24].** The static frequency plan =
+Algorithm 1 ([47], fully in the survey) + a proper coloring of the planar Delaunay graph
+(standard; the survey's remark covers the algorithmic 4CT) — that IS the O(n log n),
+O(log n)-colors approximation algorithm of [24] in substance. The centers reduction
+(5.1(2)) is stated in the survey; its code is our runner variant. The online algorithms
+(§5.2, UniMax greedy + the leveled variant) are fully described in the survey itself
+(levels, visibility, color pairs (ℓ, c)). What stays blocked: the density-aware refined
+bound (5.1(1)) and the bi-criteria variants (5.2) — already classified as text-only
+perspectives. If needed anyway: ULB's SIAM subscription, author homepages, or
+interlibrary loan; cite [24] through the survey in the report.
+
+---
+
+## Q26. "In Part 2 we color points — but what does it mean for the antennas? Where are
+## they positioned?"
+
+**Two legitimate readings of the same mathematics:**
+- **Uplink (the practice builder's current labels):** the colored points are the CLIENTS —
+  they transmit on their frequency; among the clients one antenna covers, the
+  unique-maximum one is heard alone (the antenna receives without interference).
+- **Downlink (the survey's cellular story, §1.1):** the ANTENNAS broadcast, so the antennas
+  must be colored. In the theory model H_D(P), the colored points P are then exactly the
+  **antenna positions** — the "centers" of the centers reduction (Thm 5.1(2)): the
+  antennas sit where you place the points. The clients are anonymous query locations:
+  a client at position q with reception radius r defines the disc centered at q with
+  radius r, whose hyperedge gathers the antennas within reach of q; the unique-maximum
+  antenna in that group is the one the client receives without interference.
+
+So: the antennas are positioned exactly where the colored points sit (centers reading), or
+they are the drawn discs themselves (the dual model H(D) of §1.2.1, vertices = the
+coverage discs, colors = their activation slots). Same mathematics; the site's builder
+uses the uplink reading, labeled as such on the page (a "Reality check" note was added to
+Part 2 · Theory).
+
+---
+
+## Q28. "What is e and s_e then?"
+Notation: "e" = one hyperedge of H (the sum Sigma_e runs over all of them); "|e|" (also
+written s_e) = that hyperedge's SIZE, its number of vertices. So O(Sigma_e |e|^2) reads:
+the total work, added over every hyperedge, of (its size) squared. On the demo instance:
+|e1|=3, |e2|=2, |e3|=3, |e4|=1, |e5|=2, giving Sigma = 27 and 8 emitted pairs.
+
+
+---
+
+## Q29. "Why level? why not a graph?" (about the Part 3 game)
+
+Two readings, both answered by §5.2.
+
+**Why levels instead of the graph approach of Part 2.** Part 2's black box is a STATIC
+construction: it sees the final point set, properly colors the Delaunay graph (2 colors),
+and shrinkability transfers the result to all discs. Online, none of that survives: the
+set grows one point at a time, colors are irrevocable, and there is no final set to
+compute on. Worse, for ALL intervals on a line the conflict condition is not a graph
+condition at all: the colors 1,2,1,2 are properly colored as a path, yet the interval
+covering the four points has no unique color. Every stretch of consecutive points is a
+range, so the survey's lower bound applies: a left-to-right insertion forces every
+contiguous subsequence to have a unique color, hence Omega(log n) colors are needed
+(static case: O(1)). Maintaining only CF (the First-Fit greedy) fails too: Bar-Noy et al.
+force i + 3 colors on 2i + 3 points (linear). The unique-maximum invariant is what works
+online, because inserting p only changes the intervals containing p and the UM structure
+argues locally; the LEVELS are the fix that makes it efficient: each level's runs evolve
+like a fresh UniMax instance, the levels stack to at most log n and the colors within a
+level to at most log n, giving O(log^2 n).
+
+**Why altitude rows and not a drawn graph.** The state of the game is an ordered set of
+points on a line, and the algorithm only ever reads the order (the visibility scans
+between neighbors): the natural picture is the survey's Figure 5, points at altitude =
+level. A graph DOES appear in this section, but in the analysis only: the survey
+maintains a forest F (nodes = points, leaves = the level-1 points) for the charging
+argument that bounds the colors. That forest is an artifact of the proof, not the
+algorithm's data structure, so the demo does not draw it.
+
+
+---
+
+## Q30. "Definition of shrinkability (btw explain to me how it is relevant here, since it
+seems to not change the graph or coloring)" + "isn't the black box supposed to be the
+same? even the whole algo" + "maybe the example is a bit confusing since the disposition
+seems to show zones with 3 points except it's impossible"
+
+Three threads, all folded into the rewritten Part 2 · Theory (2026-11-24).
+
+**Shrinkability changes nothing by itself, and that is exactly its role**: it is not a
+construction step, it is the transfer licence. A proper coloring of the Delaunay graph
+says nothing about big discs UNTIL shrinkability guarantees that any monochromatic disc
+with at least two points would shrink to a monochromatic 2-point disc, i.e. to a
+monochromatic Delaunay edge: impossible. So "every 2-point disc is non-monochromatic"
+implies "every disc is", and the black box may consume a graph coloring. The definition
+section now carries a "Why do we care?" paragraph saying exactly this.
+
+**The black box and the algorithm are indeed the same**: Algorithm 1 is untouched, and
+Sub-Algo 2 keeps Sub-Algo 1's contract (a proper coloring of the current hypergraph with
+few colors). What changes is how the hyperedges are MADE from the vertices: the rewritten
+pseudocode now unfolds the construction (hull, fan, Lawson flips, cavity insertions) into
+its own lines before the shared peel and greedy, mirroring discsim.js's buildSequence and
+computeDelaunay. On the graph we see direct connections between points, but the discs
+define those liaisons: {u,v} is an edge exactly when a disc captures u and v and nothing
+else.
+
+**The "zones with 3 points" reading**: the little triangles of the mesh are faces of the
+triangulation, NOT hyperedges (hyperedges are discs of every size). The example figure now
+draws one EMPTY DISC (dashed) through one Delaunay edge, so the disc-defines-the-edge
+message is visible, and the prose states that the mesh's triangles are scaffolding.
+
+
+---
+
+## Q31. "P are the set of antennas. D - wait, what is even our D set of discs? What do
+you draw after drawing the Delaunay graph??"
+
+D is the set of ALL discs: every reception zone any client could ever define. Think of
+each client's phone drawing a disc around itself (its position + reception range) and
+asking "which antennas cover me?": each such disc is one hyperedge, the antennas caught
+inside. D is infinite and is never drawn, let alone enumerated. What you draw is the
+Delaunay graph, which summarizes all of D (by shrinkability, the 2-point discs decide
+everything).
+
+ADDENDUM (the author's correction, same day): "in the demo after the Delaunay graph is
+done with the link and all you draw circles." Right: the theory draws nothing MORE (the
+colors lift by shrinkability), but the practice page's BUILDER does draw circles: each
+ANTENNA's coverage disc (press + drag), a finite family chosen by hand, and the same
+Algorithm 1 runs on exactly those drawn discs. The definitions section's paragraph now
+presents both acts (the guarantee over all of D through the graph, the drawing of your
+own finite family in the builder). (Answer folded into the definitions section: the wireless table
+now reads vertex = antenna, disc = a reception zone, and a paragraph explains D and the
+"nothing after the graph" point. The reading paragraph now presents the antennas as the
+primary reading and the uplink as the practice builder's variant. A dedicated definition
+box for "legal edge, flip" (Lawson's criterion) was added, and the pseudocode now says
+"while some interior edge is illegal: flip".)
+
+
+---
+
+## Q32. "Wait, on our second part there isn't anything of radius? What I understand is
+that if I'm a client in the middle of those antennas, I'm sure there is at least one
+different frequency before I get 2 antennas with the same frequency. How is it
+relevant?"
+
+The author's reading of the guarantee is exactly right: stand anywhere, hear as far as
+you like, and among the antennas in your disc some frequency appears exactly once: one
+clean antenna to lock onto before any same-frequency pair jams the reception.
+
+The radius lives on the CLIENT's side: the antennas are points and get no coverage
+circle of their own. That absence is the model's strength, not an omission: D = all
+discs = every (position, range) pair at once, so the guarantee is uniform: no client is
+fixed in advance, and whichever zone you live in, its answer is already determined. The
+practice builder swaps the radius to the antennas' side (its discs are the antennas'
+coverages, its colored points are the clients): same mathematics.
+
+(A "Where is the radius?" paragraph was added to the definitions section of Part 2 -
+Theory, right after the "what is D" paragraph.)
+
+
+---
+
+## Q33. "Why the annexe btw?"
+
+Three reasons.
+
+1. **It is the survey's warm-up witness.** Proposition 1.2 (points on a line, every
+   interval a hyperedge) proves that Omega(log n) colors are sometimes UNAVOIDABLE: it
+   shows the framework's O(log n) promise is tight in general, which is a result the
+   main storyline (the antenna scenario) uses but never proves.
+2. **It is Part 3's foundation.** The survey's entire online chapter (5.2, the growing
+   network) happens on points vs intervals - "the simplest possible example where
+   things become highly non-trivial in an online setting". The binary structure the
+   annexe proves by median splits is exactly what the online UniMax greedy rebuilds on
+   the fly (Lemma 5.4, verified by our tests).
+3. **Why an ANNEXE and not a part:** the walkthrough's spine is the antenna scenario
+   (abstract -> discs -> growth). The intervals case is one-dimensional and would break
+   that line as a full part; dropping it would amputate Part 3's foundations. So it
+   sits beside the walkthrough, referenced from Part 3 ("the annexe is the closest
+   relative").
+
+(The annexe's intro now states this role in its own words.)
+
+
+---
+
+## Q34. "So it should be in part 3? Why adding a fourth page?"
+
+Agreed. The annexe was folded into Part 3's theory page (2026-11-24) as its opening
+section, "The static twin: intervals" (Prop. 1.2 + the two induction halves + the
+telecom reading), right before "The online setting". intervals.html is deleted, the
+Annexe link is gone from every nav, and Part 3's section titles dropped their numbers
+to match the walkthrough's style (the static twin / the online setting / the UniMax
+greedy algorithm / the leveled UniMax greedy / live element). The internal references
+("the static twin above", the demo's link to Proposition 1.2) replaced the old
+cross-page links.
+
+
+---
+
+## Q35. "Remove completely the Build your own H_D(P) demo in the practice part since
+it's irrelevant now."
+
+Done (2026-11-25): the builder section is gone from Part 2's practice page (the page
+keeps the Delaunay construction simulator: stages 0-3, the client-zone demo, the
+witness clicks), induced.js and test-induced.js are deleted, the README rows are
+updated, and the Reality check's builder paragraph was removed with it (D is infinite
+and nobody draws it: the Delaunay graph summarizes it, full stop). With the builder
+gone, the uplink/downlink roles-swap confusion disappears from the site: one reading
+(P = the antennas, D = the reception zones), one demo.
+
+
+---
+
+## Q36. "Then what are the hyperedges in the leveled version? And how do you determine
+one color is greater than another when there are on different levels?"
+
+The hyperedges have not changed: still the intervals of consecutive points. A level is
+the point's second coordinate, a row the algorithm books its points on - the problem
+(the points vs the interval ranges) is untouched.
+
+The colors of different levels are never compared: they are different colors
+altogether (the pairs (l, c) are identities). The conflict-freeness is a counting
+argument: in any interval, look at the points of its highest level l; among them, the
+color stage (the UniMax greedy within the level) keeps a unique maximum integer, so
+the pair (l, c_max) appears exactly once in the interval; every other point has a
+different first coordinate and cannot collide with it.
+
+(A closing paragraph to that effect was added to the leveled section.)
+
+
+---
+
+## Q37. "Why is the leveled algorithm better then? Since it takes a bunch of colors."
+
+The measure that matters is the worst case over ALL arrival orders. The UniMax greedy
+is stuck with Theorem 5.5: some orders force sqrt n frequencies, and no better upper
+bound is known for it (the survey's Problem 9: it could be linear, for all anyone
+knows). The leveled version is PINNED, for every arrival order: (2 + log n) log n
+colors, proven. For a million antennas: sqrt n = 1000, while (2 + log2 n) log n is
+about 440: the leveled's worst case is asymptotically smaller than the UniMax's known
+worst case, and the gap widens as the network grows. On toy instances the pairs look
+as many (or more) - the discipline pays only in the worst case, and that is exactly
+what an online algorithm needs: a guarantee against the adversary you have not met
+yet.
+
+(A paragraph to that effect was added at the end of the leveled section.)

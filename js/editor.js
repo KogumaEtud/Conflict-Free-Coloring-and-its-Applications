@@ -212,36 +212,24 @@
     }
   }
 
-  document.getElementById("btnScatter").addEventListener("click", () => {
-    const r = canvas.getBoundingClientRect();
-    hg.scatter(12, 20261110, r.width, r.height);
-    render();
-  });
   document.getElementById("btnDemo").addEventListener("click", () => {
     const r = canvas.getBoundingClientRect();
     const cx = r.width / 2, cy = r.height / 2;
     hg.clear();
-    const P = [
-      [cx - 180, cy - 90], [cx - 60, cy - 120], [cx + 40, cy - 60],
-      [cx + 170, cy - 100], [cx - 120, cy + 60], [cx + 20, cy + 110],
-      [cx + 150, cy + 70],
-    ].map(([x, y]) => hg.addVertex(x, y).id);
-    hg.addEdge([P[0], P[1], P[2]]);   // a 3-edge
-    hg.addEdge([P[2], P[3]]);         // a 2-edge (a graph edge!)
-    hg.addEdge([P[4], P[5], P[6]]);   // another 3-edge
-    hg.addEdge([P[5]]);               // a singleton — size 1 is allowed
-    hg.addEdge([P[0], P[6]]);         // overlapping the two 3-edges
+    // the theory's own example: ten antennas, fourteen hyperedges, three
+    // frequencies ({a,c,f,i}, {b,e,g,j}, {d,h})
+    const pos = [
+      [23, 78], [75, 40], [127, 78], [107, 140], [43, 140],    // a, b, c, d, e
+      [173, 98], [225, 60], [277, 98], [257, 160], [193, 160], // f, g, h, i, j
+    ];
+    const P = pos.map(([x, y]) => hg.addVertex(cx - 195 + x * 1.3, cy - 130 + y * 1.3).id);
+    for (const [u, v] of [[0,1],[1,2],[2,3],[3,4],[4,0],[5,6],[6,7],[7,9],[9,8],[8,5],[4,5],[2,7]])
+      hg.addEdge([P[u], P[v]]);     // the two 5-cycles and the two bridges
+    hg.addEdge([P[0], P[2], P[4]]); // {a, c, e}
+    hg.addEdge([P[5], P[7], P[9]]); // {f, h, j}
     render();
   });
   document.getElementById("btnClear").addEventListener("click", () => { hg.clear(); render(); });
-  document.getElementById("btnExport").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(hg.toJSON(), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "hypergraph.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
 
   document.querySelectorAll(".tool-btn[data-tool]").forEach((b) =>
     b.addEventListener("click", () => setTool(b.dataset.tool)));

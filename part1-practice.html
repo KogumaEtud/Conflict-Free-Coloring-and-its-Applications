@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1 · Practice : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p1p">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink active" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a class="" href="part1-theory.html">Theory</a>
+        <a class="active" href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a class="" href="part2-theory.html">Theory</a>
+        <a class="" href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a class="" href="part3-theory.html">Theory</a>
+        <a class="" href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  I truly hope you managed to understand everything until now. If not, this practice
+  page could help. Indeed, you will be able to place some <b>vertices</b>, draw
+  <b>hyperedges</b> and see the <b>coloring magic</b> happen! You should be able to
+  follow <b>each step</b> of the coloring as the <b>local values</b> are shown each
+  time. Try it until you get a <b>complete understanding</b> of the <b>algorithm</b>
+  mentioned in the theory part, as the <b>next steps depend on it</b>!
+</p>
+
+<section class="th-sec" id="editor">
+  <div class="editor-wrap">
+    <div class="canvas-panel">
+      <div class="toolbar">
+        <button class="tool-btn active" data-tool="point" title="add / move vertices">1 · Points</button>
+        <button class="tool-btn" data-tool="loop" title="draw a loop to create a hyperedge">2 · Hyperedge</button>
+        <button class="tool-btn" data-tool="erase" title="delete a hyperedge or a vertex">3 · Erase</button>
+        <span class="tool-sep"></span>
+        <button class="tool-btn" id="btnDemo">Demo instance</button>
+        <button class="tool-btn danger" id="btnClear">Clear</button>
+      </div>
+      <canvas id="board"></canvas>
+    </div>
+    <aside class="side-panel">
+      <div class="stat-card">
+        <h4>Vertices</h4>
+        <div class="vertex-grid" id="vertexGrid"></div>
+      </div>
+      <div class="edge-list">
+        <h4>Hyperedges <span id="edgeCount"></span></h4>
+        <div id="edgeList"></div>
+      </div>
+      <div class="stat-card">
+        <div class="algo-title">Algo n°1 : UMcolor(H)</div>
+        <div class="algo-count" id="stepCount">O(log n)</div>
+        <div class="toolbar centered" style="margin: 0 0 8px;">
+          <button class="tool-btn" id="btnStep" title="run one iteration">▶ Step</button>
+          <button class="tool-btn" id="btnResetRun" title="clear colors and steps">↺ Reset</button>
+        </div>
+        <div class="step-history" id="stepHistory"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<div class="tip" id="tip" hidden></div>
+<script src="js/hypergraph.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/runner.js"></script>
+</body>
+</html>

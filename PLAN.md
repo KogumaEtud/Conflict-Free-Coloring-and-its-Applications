@@ -157,8 +157,13 @@ Objectif (proposal, Table 1, Part 1) : étudier le survey et **le transformer en
       déterministe + filet conservateur.
 - [ ] Boîte noire Delaunay : coloration propre du graphe de Delaunay des points restants
       (dégénérescence ≤ 6) — remplace le greedy abstrait quand le mode disque est actif.
-- [ ] Vérificateur conflict-free **pour tous les disques** : par shrinkability il suffit de
-      vérifier les disques à 2 points = arêtes de Delaunay (cf. QA.md Q4).
+- [ ] Vérificateur conflict-free : les disques **dessinés** sont vérifiés directement
+      (famille finie). Distinction importante (QA.md Q15) : la shrinkability réduit la
+      **non-monochromaticité** aux disques à 2 points (= arêtes de Delaunay) — c'est ce qui
+      rend la boîte noire Delaunay valable ; mais l'**unicité du maximum** n'est PAS
+      préservée par sous-ensemble, donc on ne peut PAS vérifier « tous les disques » en
+      ne regardant que les arêtes. Pour le mode disque, la CF tous-disques est garantie
+      **par théorème** (Thm 1.4 + shrinkability), pas par un vérificateur.
 - [ ] (Optionnel) Mode rectangles : chaînes monotones Erdős–Szekeres.
 - [ ] Mini-tests du socle.
 

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2 · Theory : Conflict-Free Colorings</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="p2t">
+<header class="site-header">
+  <h1>Conflict-Free Colorings of Geometric Hypergraphs</h1>
+  <nav class="mainnav">
+    <a href="index.html">Home</a>
+    <span class="navgroup">
+      <a class="grouplink" href="part1-theory.html">The unique maximum</a>
+      <span class="subnav">
+        <a href="part1-theory.html">Theory</a>
+        <a href="part1-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink active" href="part2-theory.html">Coloring the antennas</a>
+      <span class="subnav">
+        <a class="active" href="part2-theory.html">Theory</a>
+        <a href="part2-practice.html">Practice</a>
+      </span>
+    </span>
+    <span class="navgroup">
+      <a class="grouplink" href="part3-theory.html">Adding antennas</a>
+      <span class="subnav">
+        <a href="part3-theory.html">Theory</a>
+        <a href="part3-practice.html">Practice</a>
+      </span>
+    </span>
+    <a href="conclusion.html">Conclusion</a>
+  </nav>
+</header>
+
+<main>
+
+<p class="th-intro">
+  You may ask now, "Okay, but what about antennas and coverage problems?" and you would
+  be right to. This step is here to <b>connect reality with our mathematical engine</b>.
+  For that, I will need one very important definition: a <b>hypergraph induced by
+  regions</b>. In our case the regions will be <b>discs</b>. With this, we will be able to
+  construct a coloring of an antenna network and prove some funny properties about it!
+</p>
+
+<section class="th-sec" id="defs">
+  <h2>The definitions</h2>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">Hypergraph induced by regions</span>
+    <p>Let <span class="math">P</span> be a set of <span class="math">n</span> points in
+    the plane and let <span class="math">R</span> be a family of regions of the plane. The
+    <b>hypergraph induced by P with respect to R</b> is the hypergraph
+    <span class="math">H_R(P) = (P, { P ∩ S : S ∈ R })</span>: its vertices are the points
+    themselves, and it has one hyperedge for every region <span class="math">S</span>,
+    the set of points that fall <b>inside</b> it.</p>
+    <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:8px;">
+      <svg viewBox="0 0 310 190" style="width:310px; flex-shrink:0;" aria-label="the six points of Part 1's definition, with discs instead of loops: each disc captures one hyperedge">
+        <circle cx="91.7" cy="101.9" r="62.3" fill="rgba(59,110,165,.07)" stroke="#3b6ea5" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <circle cx="182.5" cy="62.5" r="36.8" fill="rgba(107,107,102,.06)" stroke="#6b6b66" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <circle cx="220" cy="100" r="55.2" fill="rgba(183,121,31,.07)" stroke="#b7791f" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <circle cx="85" cy="40" r="13" fill="rgba(165,74,74,.07)" stroke="#a54a4a" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <circle cx="30" cy="110" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="85" cy="40" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="150" cy="80" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="215" cy="45" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="275" cy="105" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="225" cy="155" r="5" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/>
+        <text x="50" y="140" font-family="Georgia, serif" font-size="11" fill="#3b6ea5" font-style="italic">d1</text>
+        <text x="176" y="22" font-family="Georgia, serif" font-size="11" fill="#6b6b66" font-style="italic">d2</text>
+        <text x="243" y="58" font-family="Georgia, serif" font-size="11" fill="#b7791f" font-style="italic">d3</text>
+        <text x="58" y="26" font-family="Georgia, serif" font-size="11" fill="#a54a4a" font-style="italic">d4</text>
+      </svg>
+      <pre style="margin:0; font-family:'SFMono-Regular', Consolas, monospace; font-size:.85rem;">P = {v0, v1, v2, v3, v4, v5}
+P ∩ d1 = {v0, v1, v2}
+P ∩ d2 = {v2, v3}
+P ∩ d3 = {v3, v4, v5}
+P ∩ d4 = {v1}</pre>
+    </div>
+    <p><span class="math">P</span> is the same as <span class="math">V</span> in the
+    hypergraph definition, but now the hyperedges are defined by discs. Note that the
+    hyperedges are not the points on the boundary, but what the disc covers. Such a graph
+    induced by discs is noted <span class="math">H_D(P)</span>.</p>
+    <p class="src">§1.1, Def 1.2</p>
+  </div>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">The Delaunay graph</span>
+    <p>For a hypergraph H = (V, E), the <b>Delaunay graph</b> G(H) is the graph
+    (V, {S ∈ E : |S| = 2}): the <em>same vertices</em>, and as edges the hyperedges that
+    have <b>exactly two vertices</b>. It is a filtered view of the hyperedge list,
+    downgraded from set to pair.</p>
+    <p>For discs, G(H_D(P)) is the classical <b>Delaunay graph</b> of computational
+    geometry: which pairs of points get an edge is decided by the empty-circle condition
+    below, and the straight-line drawing of the graph is the Delaunay triangulation.</p>
+    <p class="src">§1.1, Def 1.3</p>
+  </div>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">The empty-circle condition</span>
+    <p>Let P be a set of points. The <b>empty-circle condition holds for a triangle
+    (u, v, w)</b> of P when no other point of P lies <b>inside</b> the disc bounded by
+    their circumcircle (the circle through the three of them).</p>
+    <p>It <b>holds for a pair {u, v}</b> when <em>some</em> disc captures
+    <span class="math">u</span> and <span class="math">v</span> and
+    <em>nothing else</em>: exactly the 2-element hyperedge test of Def 1.3. So {u, v} is
+    a Delaunay edge of <span class="math">H_D(P)</span> if and only if the empty-circle
+    condition holds for the pair.</p>
+  </div>
+
+  <div class="defbox">
+    <span class="badge">Definition</span> · <span class="crumb" style="display:inline;">Legal edge, flip</span>
+    <p>Let T be a triangulation of P. An interior edge (u, v) shared by two triangles
+    (u, v, w) and (u, v, z) is <b>legal</b> when the empty-circle condition holds for the
+    triangle (u, v, w): <span class="math">z</span> sits outside (or on) its
+    circumcircle. Then <span class="math">w</span> also sits outside the circumcircle of
+    (u, v, z): legality is a property of the edge, not of the triangle you look from. An
+    edge that fails the test is <b>illegal</b>, and it is repaired by a <b>flip</b>:
+    remove (u, v) and connect (w, z) instead, so the two triangles re-pair on the other
+    diagonal.</p>
+    
+<svg viewBox="0 0 560 260" style="width:470px; max-width:100%; flex-shrink:0;" aria-label="the edge (u,v) is illegal because z sits inside the circumcircle of (u,v,w): flipping it gives the diagonal (w,z)">
+<text x="14" y="22" font-family="Georgia, serif" font-size="12.5" fill="#1a1a1a"><tspan fill="#c0392b">illegal</tspan>: z sits inside the circle through (u, v, w)</text>
+<circle cx="163.3" cy="158.2" r="81.5" fill="rgba(192,57,43,.05)" stroke="rgba(192,57,43,.55)" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="174.8" y1="77.6" x2="110.8" y2="96.0" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="110.8" y1="96.0" x2="82.8" y2="170.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="174.8" y1="77.6" x2="189.2" y2="142.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="189.2" y1="142.4" x2="82.8" y2="170.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="174.8" y1="77.6" x2="82.8" y2="170.4" stroke="rgba(192,57,43,.95)" stroke-width="2.2"/>
+<circle cx="174.8" cy="77.6" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="184.8" y="68.6" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">u</text>
+<circle cx="82.8" cy="170.4" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="92.8" y="161.4" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">v</text>
+<circle cx="110.8" cy="96.0" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="120.8" y="87.0" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">w</text>
+<circle cx="189.2" cy="142.4" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/><text x="199.2" y="133.4" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">z</text>
+<text x="262" y="140" font-family="Georgia, serif" font-size="24" fill="#6b6b66">&#8594;</text>
+<text x="300" y="22" font-family="Georgia, serif" font-size="12.5" fill="#1a1a1a"><tspan fill="#1e8a4c">flipped</tspan>: the new diagonal (w, z)</text>
+<line x1="460.8" y1="77.6" x2="396.8" y2="96.0" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="396.8" y1="96.0" x2="368.8" y2="170.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="460.8" y1="77.6" x2="475.2" y2="142.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="475.2" y1="142.4" x2="368.8" y2="170.4" stroke="rgba(26,26,26,.45)" stroke-width="1.3"/>
+<line x1="396.8" y1="96.0" x2="475.2" y2="142.4" stroke="rgba(30,138,76,.95)" stroke-width="2.2"/>
+<circle cx="460.8" cy="77.6" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="470.8" y="68.6" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">u</text>
+<circle cx="368.8" cy="170.4" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="378.8" y="161.4" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">v</text>
+<circle cx="396.8" cy="96.0" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="406.8" y="87.0" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">w</text>
+<circle cx="475.2" cy="142.4" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="485.2" y="133.4" font-family="Georgia, serif" font-size="13" fill="#1a1a1a" font-style="italic">z</text>
+</svg>
+  </div>
+</section>
+
+<section class="th-sec" id="reality">
+  <h2>Reality check</h2>
+
+  <p>
+    Now that you have a basic understanding of the notions involved, here is how reality comes in. On this steps, each point
+    in <span class="math">P</span> is actually an antenna. The set <span class="math">D</span> is here infinite, as it represent 
+    any client reception zone that you could define. Indeed, we won't focus on the antenna radius as our main objective is to avoid
+    interferences on our client phone.
+  </p>
+
+  <p>
+    Such an interferences would occur if on a given reception zone <span class="math">d</span>, you encouter two frequencies before
+    reaching a different one different. To prevent this, we will use the same algorithm as the first step. First, we will consrtuct 
+    the set of hyperedges out of our antennas. This will result in an <b>Delaunay triangulation</b>, i.e the hyperedges of the Delaunay
+    graph induced by our set <span class="math">P</span>. 
+  </p>
+
+  <table style="border-collapse:collapse; font-size:.9rem; margin:8px 0;">
+    <tr style="text-align:left;"><th style="padding:4px 14px 4px 0;">In H_D(P)</th><th style="padding:4px 14px;">In Reality</th></tr>
+    <tr><td style="padding:4px 14px 4px 0;">vertex <span class="math">p ∈ P</span></td><td style="padding:4px 14px;">an <b>antenna</b> (its position)</td></tr>
+    <tr><td style="padding:4px 14px 4px 0;">disc <span class="math">d ∈ D</span></td><td style="padding:4px 14px;">a <b>reception zone</b>: a client's position + reception range</td></tr>
+    <tr><td style="padding:4px 14px 4px 0;">hyperedge <span class="math">P ∩ d</span></td><td style="padding:4px 14px;">the antennas that cover that zone</td></tr>
+    <tr><td style="padding:4px 14px 4px 0;">color <span class="math">f(p)</span></td><td style="padding:4px 14px;">the antenna's frequency</td></tr>
+    <tr><td style="padding:4px 14px 4px 0;">conflict-free</td><td style="padding:4px 14px;">every zone has a frequency appearing exactly once: one antenna heard alone in it</td></tr>
+    <tr><td style="padding:4px 14px 4px 0;">#colors</td><td style="padding:4px 14px;">the number of frequencies to install</td></tr>
+  </table>
+  
+  <p>
+    You can now test it out on the practice page, or better understand the algorithm behind in the rest of this page. One last warning about
+    the demo : you can see the Delaunay triangulation in the final graph, those aren't the hyperedge directly, since it's the disc with those
+    two points that defined it.
+  </p>
+</section>
+
+<section class="th-sec" id="fun">
+  <h2>Fun facts</h2>
+
+  <div class="thmbox">
+    <span class="badge">Property</span> · <span class="crumb" style="display:inline;">Shrinkability of discs (survey §2.1.1)</span>
+    <p>For every disc d containing a set of i ≥ 2 points of P there is another disc d′
+    such that d′ ∩ P ⊆ d ∩ P and |d′ ∩ P| = 2: shrink d around two of its points until
+    exactly they remain.</p>
+    <p><b>Why do we care?</b> Shrinkability by itself changes <b>nothing</b>: no graph is
+    rebuilt, no color moves. It is a <b>licence</b>, the transfer step of the whole
+    part. It says that to check a proper coloring on <em>all</em> discs, checking the
+    discs that hold <b>exactly two points</b> is enough. Indeed, if some disc d with at
+    least two points were monochromatic, shrinkability would hand you d′ with exactly
+    two points, still inside d: a monochromatic 2-point disc, that is, a monochromatic
+    Delaunay edge. So <em>if every 2-point disc is non-monochromatic, then every disc
+    is</em>, and a proper coloring of the Delaunay graph is a proper coloring of the
+    whole hypergraph H_D(P). That is the bridge the black box will walk on.</p>
+    <p>The survey states the property and uses it as a crucial ingredient: the
+    algorithmic proofs of [24, 46] rely on two of them, the shrinkability of discs and
+    the existence of a "large" independent set in the Delaunay graph. The proofs
+    themselves live in [24, 46], beyond the survey's scope.</p>
+    <p class="src">§2.1.1 (shrinkability)</p>
+  </div>
+
+  <div class="thmbox">
+    <span class="badge">Theorem 2.1</span> · <span class="crumb" style="display:inline;">The Delaunay graph : planar, so few colors</span>
+    <p>G(H_D(P)) is <b>planar</b>, hence it admits a proper coloring with at most
+    <b>4</b> colors (Four Color Theorem, which the survey notes is algorithmic, in
+    linear time). A greedy degeneracy coloring gives the same with ≤ 6 colors,
+    elementarily. And planar graphs are <em>small</em>: a linear number of edges, so
+    everything the black box needs fits in <span class="math">O(n)</span> space.</p>
+    <p class="src">§2.1.1, Thm 2.1 ([47])</p>
+  </div>
+</section>
+
+<section class="th-sec" id="algo">
+  <h2>The algorithm</h2>
+
+  <p class="th-intro" style="margin-top:0;">
+    Before anything: did Algorithm 1 change? <b>Not at all.</b> The whole algorithm of
+    Part 1 is kept as is, and the black box keeps the very same contract: a
+    <b>proper coloring of the current hypergraph, with few colors</b>. What changes is
+    what a hyperedge looks like: Part 1 read them off your loops, here the <b>discs</b>
+    write them. My first idea was to run Part 1's black box as-is: it builds the
+    2-section graph, connecting two points as soon as <em>some</em> hyperedge contains
+    both&hellip; and any two points always share a disc (take it big enough). The
+    2-section of <span class="math">H_D(P)</span> is the <b>complete graph</b>: n
+    auxiliary colors, n rounds. Useless!
+  </p>
+
+  <p class="th-intro" style="margin-top:0;">
+    The two fun facts are the way out: shrinkability says the black box only needs to
+    color the <b>2-point discs</b>, that is, the <b>Delaunay graph</b>, and planarity
+    promises few colors for it. Here is the box I implemented for the disc case, with
+    the construction spelled out:
+  </p>
+
+  <div class="algobox">
+    <span class="badge">Sub-Algo 2</span> · <span class="crumb" style="display:inline;">Black box : proper coloring of H_D(P)</span>
+<pre class="pseudocode"><span class="kw">BlackBox</span>(P): proper coloring χ of the geometric hypergraph H_D(P)
+ 1:  H ← convex hull of P                       <span class="cm">// the "rubber band" (monotone-chain sweep)</span>
+ 2:  T ← fan triangulation over H               <span class="cm">// connect H's first point to every other</span>
+ 3:  <span class="kw">while</span> some interior edge (u,v) of T is <b>illegal</b> <span class="kw">do</span>
+ 4:      <span class="kw">flip</span> (u,v)                             <span class="cm">// re-pair the two triangles sharing (u,v)</span>
+ 5:                                             <span class="cm">//   on the other diagonal (w,z)</span>
+ 6:  <span class="kw">for</span> each interior point p of P <span class="kw">do</span>
+ 7:      cavity ← { triangles of T whose circumcircle contains p }
+ 8:      remove the cavity, connect p to its boundary edges
+ 9:  G ← the edges of T                         <span class="cm">// G(H_D(P)): exactly the 2-element hyperedges</span>
+10:  order ← degeneracy order of G              <span class="cm">// the SAME peel as Sub-Algo 1 (ties: smallest id)</span>
+11:  <span class="kw">for</span> each vertex x in reverse(order):
+12:      χ(x) ← smallest color not used by x's already-colored neighbors
+13:  <span class="kw">return</span> χ</pre>
+  </div>
+
+  <p class="th-intro" style="margin-top:0;">
+    There goes the geometric black box! Lines 1 to 8 <b>build the hyperedges</b> out of
+    the vertices: each test on the way (an illegal edge, a circumcircle around a cavity)
+    is a <b>disc</b> deciding a liaison. Lines 10 to 12 are Sub-Algo 1's greedy, verbatim.
+  </p>
+
+  <p>
+    Let me walk you through it. First you build the <b>convex hull</b>: the "rubber
+    band" around all the points, found by a monotone-chain sweep. You stretch a
+    <b>fan</b> over it, then repair the mesh edge by edge: whenever an interior edge is
+    <b>illegal</b> (its opposite point sits inside its circumcircle), you <b>flip</b> it.
+    Then each <b>interior point</b> joins through its <b>cavity</b>: the
+    triangles whose circumcircle contains it are removed, and the point connects to the
+    cavity's boundary. The edges you end with are exactly the 2-element hyperedges: the
+    Delaunay graph. From there, the peel and the greedy color it <b>exactly as in Part
+    1</b>, and you get your proper coloring! (Watch the greedy's rule bend gracefully:
+    on a 2-element hyperedge {x, y}, "all the others are colored c" simply reads "my
+    neighbor y is colored c".)
+  </p>
+
+  <p>
+    And the colors? The fun fact above: at most <b>4</b> by the Four Color Theorem, at
+    most <b>6</b> by the same degeneracy greedy. So every round of Algorithm 1 now
+    prunes at least a quarter of the remaining antennas, and the bound of Theorem 1.5
+    becomes <span class="math">log<sub>4/3</sub> n</span> rounds. In terms of n (the
+    antennas), the survey promises the Delaunay graph in
+    <span class="math">O(n log n)</span>, my flip-based build can be slower in the worst
+    case (the practice sim counts every flip), and the greedy pass is linear in the
+    planar graph's size. The precise statements are in the proof section below.
+  </p>
+</section>
+
+<section class="th-sec" id="example">
+  <h2>In practice</h2>
+
+  <div class="exbox">
+    <span class="badge">Example</span> · <span class="crumb" style="display:inline;">From the points to the Delaunay graph</span>
+    <p>Take five antennas <span class="math">P = {a, b, c, d, e}</span>. Watch the
+    construction run: hull, fan, one flip, done.</p>
+    
+<svg viewBox="0 0 950 250" style="max-width:100%; display:block; margin:10px auto;" aria-label="from a cloud of antennas to the Delaunay graph: the hull, a fan, one illegal edge flipped, the final graph">
+<text x="12" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">1 · the antennas</text>
+<circle cx="176.3" cy="122.3" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="186.3" y="114.3" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">a</text>
+<circle cx="162.8" cy="61.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="172.8" y="53.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">b</text>
+<circle cx="102.8" cy="78.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="112.8" y="70.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">c</text>
+<circle cx="76.5" cy="148.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="86.5" y="140.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">d</text>
+<circle cx="88.5" cy="165.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="98.5" y="157.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">e</text>
+<text x="12" y="228" font-family="Georgia, serif" font-size="11.5" fill="#6b6b66">five points, no structure yet</text>
+<text x="247" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">2 · the hull, then a fan</text>
+<line x1="311.5" y1="148.5" x2="337.8" y2="78.8" stroke="rgba(26,26,26,.85)" stroke-width="1.8"/>
+<line x1="337.8" y1="78.8" x2="397.8" y2="61.5" stroke="rgba(26,26,26,.85)" stroke-width="1.8"/>
+<line x1="397.8" y1="61.5" x2="411.3" y2="122.3" stroke="rgba(26,26,26,.85)" stroke-width="1.8"/>
+<line x1="411.3" y1="122.3" x2="323.5" y2="165.8" stroke="rgba(26,26,26,.85)" stroke-width="1.8"/>
+<line x1="323.5" y1="165.8" x2="311.5" y2="148.5" stroke="rgba(26,26,26,.85)" stroke-width="1.8"/>
+<line x1="397.8" y1="61.5" x2="311.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="397.8" y1="61.5" x2="311.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="411.3" y1="122.3" x2="311.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="411.3" y1="122.3" x2="311.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<circle cx="411.3" cy="122.3" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="421.3" y="114.3" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">a</text>
+<circle cx="397.8" cy="61.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="407.8" y="53.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">b</text>
+<circle cx="337.8" cy="78.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="347.8" y="70.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">c</text>
+<circle cx="311.5" cy="148.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="321.5" y="140.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">d</text>
+<circle cx="323.5" cy="165.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="333.5" y="157.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">e</text>
+<text x="247" y="228" font-family="Georgia, serif" font-size="11.5" fill="#6b6b66">the rubber band, then a fan from one hull point</text>
+<text x="482" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">3 · an illegal edge, flipped</text>
+<circle cx="622.0" cy="137.1" r="76.4" fill="rgba(192,57,43,.05)" stroke="rgba(192,57,43,.5)" stroke-width="1.1" stroke-dasharray="5 4"/>
+<line x1="632.8" y1="61.5" x2="572.8" y2="78.8" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="572.8" y1="78.8" x2="546.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="632.8" y1="61.5" x2="646.3" y2="122.3" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="646.3" y1="122.3" x2="546.5" y2="148.5" stroke="rgba(26,26,26,.35)" stroke-width="1"/>
+<line x1="632.8" y1="61.5" x2="546.5" y2="148.5" stroke="rgba(192,57,43,.9)" stroke-width="2"/>
+<circle cx="646.3" cy="122.3" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/><text x="656.3" y="114.3" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">a</text>
+<circle cx="632.8" cy="61.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="642.8" y="53.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">b</text>
+<circle cx="572.8" cy="78.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="582.8" y="70.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">c</text>
+<circle cx="546.5" cy="148.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="556.5" y="140.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">d</text>
+<circle cx="558.5" cy="165.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="568.5" y="157.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">e</text>
+<text x="482" y="228" font-family="Georgia, serif" font-size="11.5" fill="#6b6b66">edge (bd) is illegal: a sits inside the circle</text>
+<text x="717" y="24" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">4 · the Delaunay graph</text>
+<line x1="881.3" y1="122.3" x2="781.5" y2="148.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="881.3" y1="122.3" x2="793.5" y2="165.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="781.5" y1="148.5" x2="793.5" y2="165.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="881.3" y1="122.3" x2="867.8" y2="61.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="867.8" y1="61.5" x2="807.8" y2="78.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="881.3" y1="122.3" x2="807.8" y2="78.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="807.8" y1="78.8" x2="781.5" y2="148.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<circle cx="881.3" cy="122.3" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="891.3" y="114.3" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">a</text>
+<circle cx="867.8" cy="61.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="877.8" y="53.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">b</text>
+<circle cx="807.8" cy="78.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="817.8" y="70.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">c</text>
+<circle cx="781.5" cy="148.5" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="791.5" y="140.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">d</text>
+<circle cx="793.5" cy="165.8" r="6" fill="#1a1a1a" stroke="#fff" stroke-width="1.5"/><text x="803.5" y="157.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">e</text>
+<text x="717" y="228" font-family="Georgia, serif" font-size="11.5" fill="#6b6b66">7 empty-circle edges: done</text>
+</svg>
+    <p><b>The hull.</b> The convex hull is the <b>rubber band</b> around all the points
+    (the monotone-chain sweep finds it). <b>The fan.</b> From one hull point, stretch a
+    fan over the hull: a first mesh, usually wrong. <b>The flip.</b> The diagonal
+    <span class="math">(b, d)</span> is <b>illegal</b>: the circle through
+    <span class="math">(b, d, c)</span> catches <span class="math">a</span> inside, so
+    the empty-circle condition fails: flip it, the two triangles re-pair on the new
+    diagonal <span class="math">(c, a)</span>. <b>The end.</b> No illegal edge remains:
+    the drawing is the <b>Delaunay graph</b>, and its
+    <span class="math">7</span> edges are exactly the 2-element hyperedges of
+    <span class="math">H_D(P)</span>.</p>
+  </div>
+
+  <div class="exbox">
+    <span class="badge">Example</span> · <span class="crumb" style="display:inline;">Coloring the Delaunay graph, as Part 1 did</span>
+    <p>Take that Delaunay graph and color it <b>exactly as in the first step</b>: the
+    degeneracy peel (repeatedly remove the vertex with the fewest neighbors, ties by the
+    smallest id), then the greedy pass in reverse order, each vertex taking the smallest
+    color unused by its already-colored neighbors.</p>
+    
+<svg viewBox="0 0 500 250" style="max-width:100%; display:block; margin:10px auto;" aria-label="the Delaunay graph colored by the degeneracy greedy, exactly as in Part 1">
+<line x1="184.3" y1="122.3" x2="84.5" y2="148.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="184.3" y1="122.3" x2="96.5" y2="165.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="84.5" y1="148.5" x2="96.5" y2="165.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="184.3" y1="122.3" x2="170.8" y2="61.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="170.8" y1="61.5" x2="110.8" y2="78.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="184.3" y1="122.3" x2="110.8" y2="78.8" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<line x1="110.8" y1="78.8" x2="84.5" y2="148.5" stroke="rgba(26,26,26,.5)" stroke-width="1.4"/>
+<circle cx="184.3" cy="122.3" r="6" fill="#1e8a4c" stroke="#fff" stroke-width="1.5"/><text x="194.3" y="114.3" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">a</text>
+<circle cx="170.8" cy="61.5" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/><text x="180.8" y="53.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">b</text>
+<circle cx="110.8" cy="78.8" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/><text x="120.8" y="70.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">c</text>
+<circle cx="84.5" cy="148.5" r="6" fill="#1f5fa8" stroke="#fff" stroke-width="1.5"/><text x="94.5" y="140.5" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">d</text>
+<circle cx="96.5" cy="165.8" r="6" fill="#c0392b" stroke="#fff" stroke-width="1.5"/><text x="106.5" y="157.8" font-family="Georgia, serif" font-size="12" fill="#1a1a1a">e</text>
+<text x="280" y="110" font-family="Georgia, serif" font-size="13" fill="#1a1a1a">the degeneracy greedy, as in Part 1</text>
+<text x="280" y="132" font-family="Georgia, serif" font-size="12" fill="#6b6b66">3 auxiliary colors (&lt;= 6, planar)</text>
+<text x="280" y="160" font-family="Georgia, serif" font-size="12" fill="#6b6b66">every empty-circle edge joins</text>
+<text x="280" y="178" font-family="Georgia, serif" font-size="12" fill="#6b6b66">two different colors: proper!</text>
+</svg>
+    <p>Result: <b>3 auxiliary colors</b>
+    (<span class="math">f(a) = 3</span>, <span class="math">f(b) = f(d) = 2</span>,
+    <span class="math">f(c) = f(e) = 1</span>), and every empty-circle edge joins two
+    different colors: the coloring is <b>proper</b>. And by shrinkability, it colors
+    <em>every disc</em>, not just the drawn edges. Easy enough, right?</p>
+  </div>
+</section>
+
+<section class="th-sec" id="thm">
+  <h2>Some proofs</h2>
+  <div class="thmbox">
+    <span class="badge">Theorem 2.2</span> · <span class="crumb" style="display:inline;">The coloring transfers to every disc</span>
+    <p>Let χ be a proper coloring of G(H_D(P)). Then χ is a proper coloring of the
+    <em>hypergraph</em> H_D(P) (no disc with ≥ 2 points is monochromatic), and running
+    Algorithm 1 with it as the black box gives
+    <span class="math">χ<sub>um</sub>(H_D(P)) ≤ log₄⁄₃ n</span>.</p>
+    <p><b>Proof idea.</b> If some disc d with ≥ 2 points were monochromatic, the
+    <b>shrinkability of discs</b> (fun facts) gives d′ with
+    d′ ∩ P = {u, v} ⊆ d ∩ P: a 2-element hyperedge, hence a Delaunay edge, whose
+    endpoints share χ's single color: contradiction. The rounds then follow from
+    Theorem 1.5 with k = 4. ∎</p>
+    <p><b>Care.</b> Shrinkability preserves <em>non-monochromaticity</em> (a property of
+    subsets: all-same-color stays all-same-color), which is what the box needs. It does
+    <b>not</b> preserve uniqueness of the maximum: the conflict-freeness of the final
+    coloring for all discs comes from Theorem 1.4 itself, not from a checker.</p>
+    <p class="src">§2.1.1, Thm 2.2 ([47])</p>
+  </div>
+  <div class="thmbox">
+    <span class="badge">Theorem</span> · <span class="crumb" style="display:inline;">The frequency plan : the optimum is hard</span>
+    <p>Given a finite family D of discs, computing an <em>optimal</em> CF-coloring of H(D)
+    is <b>NP-hard</b>, even when all discs have the same radius. But the O(n log n),
+    O(log n)-colors algorithm above is an <b>O(log n) approximation</b> of the optimum.</p>
+    <p class="src">§5.1 ([24])</p>
+  </div>
+  <div class="thmbox">
+    <span class="badge">Theorem 5.1(2)</span>
+    <p><b>The centers reduction.</b> Color the <em>antenna positions</em> once, with respect
+    to all discs. Then every client, at any distance of its antenna, inherits a valid
+    frequency (its own color). One static coloring serves every radius.</p>
+    <p class="src">§5.1, Thm 5.1(2) ([24])</p>
+  </div>
+    <div class="thmbox">
+    <span class="badge">Sub-Algo 2 complexity</span>
+    <p>Let n be the number of remaining antennas. The monotone-chain hull costs
+    <span class="math">O(n log n)</span> (the sort dominates). The flip-based
+    construction, as this project codes it, can degrade to
+    <span class="math">O(n²)</span> in the worst case (the practice sim counts and
+    displays every flip). The survey's <span class="math">O(n log n)</span> promise
+    (Theorem 2.1) is met by the classical randomized constructions. What matters for the
+    black box is the coloring pass. The Delaunay graph is planar, so the degeneracy peel
+    and the greedy pass are <span class="math">O(n)</span> (the 2-section is NOT built,
+    the neighbors come from the triangulation itself). One round costs
+    <span class="math">O(n log n)</span> up to the flips, and with at most
+    <span class="math">log<sub>4/3</sub> n</span> rounds (Theorem 2.2) the whole run
+    stays <span class="math">O(n log² n)</span> with a fast construction, and polynomial
+    always.</p>
+  </div>
+</section>
+
+</main>
+<footer>INFO-F420 (Computational Geometry) : Tayllamin Thomas</footer>
+<script src="js/fold.js"></script>
+</body>
+</html>
