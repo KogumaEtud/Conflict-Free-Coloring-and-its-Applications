@@ -4630,3 +4630,59 @@ Geometry) : Tayllamin Thomas should be visible on home page without any scroll."
 **Done.**
 1. The home's app-style layout reverted (the footer's pinning removed): the page is
    back to its natural flow, the footer after the content.
+
+
+---
+
+## 151
+
+**Model.** opencode go and GLM 5-3 flash.
+
+**Directives (author, English).** "So now the push, and github.io."
+
+**Done.**
+1. The local repo: the rework committed (a5a0e34: 27 files, +8183 lines): the 3
+   parts, the conclusion, the images, the tests, the references.
+2. The remote switched to the SSH (git@github.com:KogumaEtud/Conflict-Free-Coloring-
+   and-its-Applications.git); the auth tested: the SSH key belongs to the Koguma974
+   account, DENIED on KogumaEtud's repo: the author must add this machine's public
+   key (id_ed25519.pub, printed for them) to the KogumaEtud account's SSH keys, or
+   transfer the repo to Koguma974.
+3. The Pages: once pushed: the repo's Settings -> Pages -> the main branch, the root:
+   the URL = https://kogumaetud.github.io/Conflict-Free-Coloring-and-its-Applications/
+
+
+---
+
+## 152
+
+**Model.** opencode go and GLM 5-3 flash.
+
+**Directives (author, English).** "Nah i want to push as KogumaEtud."
+
+**Done.**
+1. A dedicated SSH keypair generated for the account (id_ed25519_kogumaetud) + the
+   ssh config's alias github-kogumaetud (the IdentitiesOnly, so each account keeps
+   its own key).
+2. The remote = git@github-kogumaetud:KogumaEtud/Conflict-Free-Coloring-and-its-
+   Applications.git; the repo-local git identity = KogumaEtud
+   (KogumaEtud@users.noreply.github.com); the rework commit amended with the
+   reset-author.
+3. The author's remaining step: add the printed public key
+   (id_ed25519_kogumaetud.pub) to the KogumaEtud account's SSH keys, then the push.
+
+
+---
+
+## 153
+
+**Model.** opencode go and GLM 5-3 flash.
+
+**Directives (author, English).** "done" (the key added to the KogumaEtud account).
+
+**Done.**
+1. The auth verified: "Hi KogumaEtud!" - the push succeeded (f403e29..5cc948a,
+   main -> main), the branch tracking set.
+2. The author's remaining step: the repo's Settings -> Pages -> the main branch (the
+   root) -> the site lands at
+   https://kogumaetud.github.io/Conflict-Free-Coloring-and-its-Applications/
